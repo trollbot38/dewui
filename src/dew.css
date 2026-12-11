@@ -1,0 +1,1795 @@
+/*
+ * Dew: a design language where everything you touch bends like liquid.
+ *
+ * Two kinds of thing you can touch:
+ *   control (.dew-ctl and friends)  glass that floats over the page. Where the finger lands, only that part of its
+ *                                   outline swells, then settles back with a wobble; colour blooms from the touch
+ *                                   inside it. A slider's track swells around its thumb.
+ *   content (.dew-cnt and friends)  flat and matte at rest, part of the page. Touched, it swells the same way. A
+ *                                   chosen or ticked state is the app's accent, flat.
+ *
+ * The colour is made from the app's own accent (--dew-accent): the accent and the hues beside it. At rest everything
+ * is neutral with that one accent; the gradient shows only while something is touched or moving.
+ *
+ * Everything lives under a `.dew` wrapper (the DewRoot component), every class starts with `dew-` and every token
+ * with `--dew-`. The rules are in PRINCIPLES.md.
+ */
+
+@property --dew-a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.dew {
+  /* The accent belongs to the app. Everything coloured is made from it. */
+  --dew-accent: #e5484d;
+  --dew-on-accent: #fff;
+  --dew-danger: #e5484d;
+  /* The accent's neighbours: the same strength of colour, a step round the wheel each way. */
+  --dew-c1: oklch(from var(--dew-accent) 0.7 0.2 calc(h - 42));
+  --dew-c2: oklch(from var(--dew-accent) 0.68 0.22 h);
+  --dew-c3: oklch(from var(--dew-accent) 0.76 0.19 calc(h + 38));
+  --dew-c4: oklch(from var(--dew-accent) 0.84 0.15 calc(h + 72));
+
+  --dew-page: #f2f2f7;
+  --dew-surface: #fff;
+  --dew-ink: #111114;
+  --dew-ink-2: rgb(60 60 67 / 0.62);
+  --dew-line: rgb(60 60 67 / 0.14);
+  --dew-track: rgb(120 120 128 / 0.2);
+  --dew-glass: rgb(255 255 255 / 0.55);
+  --dew-glass-strong: rgb(255 255 255 / 0.86);
+  --dew-rim: rgb(255 255 255 / 0.7);
+  --dew-rim-low: rgb(0 0 0 / 0.06);
+  --dew-shade: rgb(0 0 0 / 0.16);
+  --dew-thumb: #fff;
+
+  /* Springs as CSS easings (damped springs sampled into linear()). */
+  --dew-spring: linear(
+    0,
+    0.043,
+    0.145,
+    0.278,
+    0.419,
+    0.553,
+    0.673,
+    0.775,
+    0.857,
+    0.92,
+    0.966,
+    0.997,
+    1.017,
+    1.029,
+    1.034,
+    1.034,
+    1.032,
+    1.027,
+    1.023,
+    1.018,
+    1.014,
+    1.01,
+    1.006,
+    1.004,
+    1
+  );
+  --dew-spring-ms: 420ms;
+  --dew-glide: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --dew-hues: var(--dew-c1), var(--dew-c2), var(--dew-c3), var(--dew-c4);
+  --dew-wheel: conic-gradient(from var(--dew-a, 20deg), var(--dew-hues), var(--dew-c1));
+  --dew-band: linear-gradient(100deg, var(--dew-hues));
+
+  color: var(--dew-ink);
+  background: var(--dew-page);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dew[data-theme="dark"] {
+  --dew-page: #000;
+  --dew-surface: #1c1c1e;
+  --dew-ink: #f5f5f7;
+  --dew-ink-2: rgb(235 235 245 / 0.6);
+  --dew-line: rgb(84 84 88 / 0.5);
+  --dew-track: rgb(120 120 128 / 0.36);
+  --dew-glass: rgb(58 58 62 / 0.5);
+  --dew-glass-strong: rgb(110 110 116 / 0.7);
+  --dew-rim: rgb(255 255 255 / 0.2);
+  --dew-rim-low: rgb(255 255 255 / 0.05);
+  --dew-shade: rgb(0 0 0 / 0.5);
+  --dew-thumb: #fff;
+}
+
+/* With no theme named, or `auto`, the system decides. Keep this block the same as the one above. */
+@media (prefers-color-scheme: dark) {
+  .dew:not([data-theme="light"], [data-theme="dark"]) {
+    --dew-page: #000;
+    --dew-surface: #1c1c1e;
+    --dew-ink: #f5f5f7;
+    --dew-ink-2: rgb(235 235 245 / 0.6);
+    --dew-line: rgb(84 84 88 / 0.5);
+    --dew-track: rgb(120 120 128 / 0.36);
+    --dew-glass: rgb(58 58 62 / 0.5);
+    --dew-glass-strong: rgb(110 110 116 / 0.7);
+    --dew-rim: rgb(255 255 255 / 0.2);
+    --dew-rim-low: rgb(255 255 255 / 0.05);
+    --dew-shade: rgb(0 0 0 / 0.5);
+    --dew-thumb: #fff;
+  }
+}
+
+/* ---------------------------------------------------------------- shared effect layers */
+
+/* Clipped to the element's shape: the light under the finger, and content's ink. */
+.dew-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* The light under the finger: the glass is a little brighter where it swells, with a trace of the colour. */
+.dew-glow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 140px;
+  height: 140px;
+  margin: -70px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 255 255 / 0.3) 0%,
+    rgb(255 255 255 / 0.1) 50%,
+    transparent 100%
+  );
+  translate: var(--dew-x, 50%) var(--dew-y, 50%);
+  scale: 0.5;
+  opacity: 0;
+  transition:
+    opacity 450ms ease-out,
+    scale 450ms var(--dew-glide);
+}
+
+.dew-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--dew-c3) 0%, var(--dew-c2) 45%, transparent 100%);
+  opacity: 0.4;
+}
+
+[data-pressed] > .dew-glass > .dew-fx > .dew-glow,
+[data-pressed] > .dew-fx > .dew-glow {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 120ms ease-out,
+    scale 380ms var(--dew-glide);
+}
+
+/* The bloom: colour appears inside the element at the point of touch and spreads out from there as it fades, like a
+   drop of dye in water: warm at the heart, the accent round it, cooler at its edge. Added by the script, removed when
+   it ends. */
+.dew-bloom {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--dew-d);
+  height: var(--dew-d);
+  margin: calc(var(--dew-d) / -2);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    var(--dew-c3) 0%,
+    var(--dew-c2) 34%,
+    var(--dew-c1) 64%,
+    transparent 100%
+  );
+  filter: blur(6px);
+  translate: var(--dew-x) var(--dew-y);
+  animation: dew-bloom 900ms var(--dew-glide) both;
+  will-change: scale, opacity;
+}
+
+@keyframes dew-bloom {
+  from {
+    scale: 0.08;
+    opacity: 0.85;
+  }
+  40% {
+    opacity: 0.5;
+  }
+  to {
+    scale: 1;
+    opacity: 0;
+  }
+}
+
+.dew-cnt > .dew-fx > .dew-bloom {
+  animation-duration: 1100ms;
+}
+
+/* ---------------------------------------------------------------- control: glass */
+
+/* The blur of the page behind the glass. It keeps the element's own resting shape: a browser clips a backdrop to a
+   rounded box, but not reliably to a drawn path. */
+.dew-back {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  -webkit-backdrop-filter: blur(16px) saturate(1.8);
+  backdrop-filter: blur(16px) saturate(1.8);
+  pointer-events: none;
+}
+
+/* The body: the material itself, cut to the outline that the script draws. It overhangs the element by 14px all
+   round, which is the room the outline has to swell into. */
+.dew-glass {
+  position: absolute;
+  inset: -14px;
+  z-index: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0.14) 0%,
+      transparent 42%,
+      rgb(255 255 255 / 0.05) 100%
+    ),
+    var(--dew-glass);
+  clip-path: inset(14px round 999px);
+  pointer-events: none;
+}
+
+.dew-glass > .dew-fx {
+  border-radius: 0;
+}
+
+/* The rim: the outline's own light, drawn on the same path as the body's edge. */
+.dew-rim {
+  position: absolute;
+  left: -14px;
+  top: -14px;
+  z-index: 1;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.dew-rim > path {
+  fill: none;
+  stroke: var(--dew-rim);
+  stroke-width: 1;
+}
+
+.dew-ctl {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  min-height: 44px;
+  min-width: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--dew-ink);
+  background: none;
+  box-shadow:
+    0 10px 26px -10px var(--dew-shade),
+    0 1px 3px rgb(0 0 0 / 0.08);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  translate: var(--dew-dx, 0px) var(--dew-dy, 0px);
+  transition:
+    translate var(--dew-spring-ms) var(--dew-spring),
+    box-shadow 300ms ease-out;
+}
+
+/* While the finger is down the glass tracks it closely; the spring takes over on release. */
+.dew-ctl[data-pressed] {
+  z-index: 2;
+  transition:
+    translate 110ms var(--dew-glide),
+    box-shadow 160ms ease-out;
+  box-shadow:
+    0 16px 32px -12px var(--dew-shade),
+    0 2px 6px rgb(0 0 0 / 0.1);
+}
+
+.dew-ctl:focus-visible,
+.dew-cnt:focus-visible,
+.dew-slider:focus-visible,
+.dew-switch:focus-visible {
+  outline: 2px solid var(--dew-accent);
+  outline-offset: 3px;
+}
+
+.dew-ctl > .dew-label {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dew-ctl svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+.dew-ctl[data-shape="round"] {
+  padding: 0;
+  width: 44px;
+}
+
+.dew-ctl[data-size="lg"] {
+  min-height: 56px;
+  min-width: 56px;
+}
+
+.dew-ctl[data-size="lg"][data-shape="round"] {
+  width: 56px;
+}
+
+.dew-ctl[data-size="lg"] svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* The one action that matters on a screen: the accent, still glass. */
+.dew-ctl[data-tone="accent"] {
+  color: var(--dew-on-accent);
+  box-shadow:
+    0 10px 24px -10px color-mix(in srgb, var(--dew-accent) 80%, #000),
+    0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+.dew-ctl[data-tone="accent"] > .dew-glass {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--dew-accent) 86%, #fff) 0%,
+    var(--dew-accent) 60%
+  );
+}
+
+.dew-ctl[data-tone="accent"] > .dew-rim > path {
+  stroke: rgb(255 255 255 / 0.4);
+}
+
+/* On the accent the bloom is the accent's lighter neighbours, so it shows. */
+.dew-ctl[data-tone="accent"] .dew-bloom {
+  background: radial-gradient(
+    closest-side,
+    #fff 0%,
+    var(--dew-c4) 30%,
+    var(--dew-c3) 60%,
+    transparent 100%
+  );
+  animation-name: dew-bloom-on-accent;
+}
+
+@keyframes dew-bloom-on-accent {
+  from {
+    scale: 0.08;
+    opacity: 0.7;
+  }
+  40% {
+    opacity: 0.45;
+  }
+  to {
+    scale: 1;
+    opacity: 0;
+  }
+}
+
+/* A row of controls that share the space. */
+.dew-group {
+  display: flex;
+  gap: 6px;
+}
+
+.dew-group > .dew-ctl {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 10px;
+  border-radius: 14px;
+}
+
+/* Finite radii: a 999px corner beside a small one would shrink the small one to nothing. */
+.dew-group > .dew-ctl:first-child {
+  border-start-start-radius: 22px;
+  border-end-start-radius: 22px;
+}
+
+.dew-group > .dew-ctl:last-child {
+  border-start-end-radius: 22px;
+  border-end-end-radius: 22px;
+}
+
+/* ---------------------------------------------------------------- control: segmented and bars */
+
+.dew-seg {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(var(--dew-n), 1fr);
+  padding: 4px;
+  border-radius: 999px;
+  box-shadow: 0 10px 26px -12px var(--dew-shade);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.dew-seg[data-variant="flat"] {
+  box-shadow: none;
+}
+
+.dew-seg[data-variant="flat"] > .dew-glass {
+  background: var(--dew-track);
+}
+
+.dew-seg[data-variant="flat"] > .dew-rim,
+.dew-seg[data-variant="flat"] > .dew-back {
+  display: none;
+}
+
+/* The lens that marks the choice. Its leading edge moves first and its trailing edge catches up, so it stretches
+   as it travels and settles with a small bounce. */
+.dew-seg-lens {
+  /* 14px larger than it looks all round, cut back to its shape: the room it swells into under a touch. */
+  position: absolute;
+  --dew-step: calc((100% - 2 * var(--dew-pad, 4px)) / var(--dew-n));
+  top: calc(var(--dew-pad, 4px) - 14px);
+  bottom: calc(var(--dew-pad, 4px) - 14px);
+  left: calc(var(--dew-pad, 4px) - 14px + var(--dew-i) * var(--dew-step));
+  right: calc(var(--dew-pad, 4px) - 14px + (var(--dew-n) - 1 - var(--dew-i)) * var(--dew-step));
+  z-index: 1;
+  clip-path: inset(14px round 999px);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.16), transparent 50%), var(--dew-glass-strong);
+  transition:
+    left 420ms var(--dew-spring),
+    right 420ms var(--dew-spring);
+}
+
+.dew-seg[data-dir="fwd"] > .dew-seg-lens {
+  transition:
+    left 460ms var(--dew-spring) 50ms,
+    right 300ms var(--dew-glide);
+}
+
+.dew-seg[data-dir="back"] > .dew-seg-lens {
+  transition:
+    left 300ms var(--dew-glide),
+    right 460ms var(--dew-spring) 50ms;
+}
+
+/* A lens that is travelling carries a breath of the colour inside it, which fades when it settles. */
+.dew-seg-lens::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(100deg, var(--dew-c1), var(--dew-c2), var(--dew-c3));
+  opacity: 0;
+  transition: opacity 700ms ease-out;
+}
+
+.dew-seg[data-moving] > .dew-seg-lens::after {
+  opacity: 0.32;
+  transition: opacity 80ms ease-out;
+}
+
+.dew-seg-item {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  min-height: 36px;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--dew-ink-2);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    color 250ms ease-out,
+    scale var(--dew-spring-ms) var(--dew-spring);
+}
+
+.dew-seg-item[aria-selected="true"] {
+  color: var(--dew-ink);
+}
+
+.dew-seg-item:active {
+  scale: 0.94;
+}
+
+.dew-seg-item svg {
+  width: 24px;
+  height: 24px;
+}
+
+.dew-seg[data-variant="bar"] {
+  --dew-pad: 5px;
+  padding: 5px;
+}
+
+.dew-seg[data-variant="bar"] > .dew-seg-item {
+  min-height: 52px;
+  font-size: 11px;
+  line-height: 13px;
+}
+
+.dew-seg[data-variant="bar"] > .dew-seg-item[aria-selected="true"] {
+  color: var(--dew-accent);
+}
+
+/* ---------------------------------------------------------------- control: switch */
+
+.dew-switch {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  width: 64px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* The track is the switch's body: it swells where it is pressed, like any other control. */
+.dew-switch > .dew-switch-track {
+  background: var(--dew-track);
+  transition: background-color 300ms ease-out;
+}
+
+.dew-switch[aria-checked="true"] > .dew-switch-track {
+  background: var(--dew-accent);
+}
+
+/* The palette sweeps the track once each time the switch changes. */
+.dew-switch-sweep {
+  position: absolute;
+  inset: 0;
+  background: var(--dew-band);
+  opacity: 0;
+}
+
+.dew-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 39px;
+  height: 24px;
+  border-radius: 999px;
+  translate: 0 0;
+  transition:
+    translate 460ms var(--dew-spring),
+    scale 460ms var(--dew-spring);
+}
+
+.dew-switch[aria-checked="true"] > .dew-switch-thumb {
+  translate: 21px 0;
+}
+
+/* A knob is 14px larger than it looks all round, cut back to its shape, so it can swell under a touch. */
+.dew-knob {
+  position: absolute;
+  inset: -14px;
+  clip-path: inset(14px round 999px);
+  background: var(--dew-thumb);
+}
+
+/* Held, the knob shows the colour. */
+.dew-knob::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, var(--dew-c1), var(--dew-c2), var(--dew-c3));
+  opacity: 0;
+  transition: opacity 500ms ease-out;
+}
+
+[data-pressed] > * > .dew-knob::after {
+  opacity: 0.55;
+  transition: opacity 100ms ease-out;
+}
+
+/* ---------------------------------------------------------------- control: slider */
+
+.dew-slider {
+  position: relative;
+  isolation: isolate;
+  height: 44px;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  --dew-tw: 38px;
+}
+
+/* The track is drawn as a path, so it can swell around the thumb. */
+.dew-slider-track {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+
+.dew-slider-rail {
+  fill: var(--dew-track);
+}
+
+.dew-slider-fill {
+  fill: var(--dew-accent);
+}
+
+/* The stretch of track nearest the glass takes the colour while the thumb is held. */
+.dew-slider-hue {
+  opacity: var(--dew-swell, 0);
+}
+
+.dew-stop-0 {
+  stop-color: var(--dew-accent);
+  stop-opacity: 0;
+}
+
+.dew-stop-1 {
+  stop-color: var(--dew-c1);
+}
+
+.dew-stop-2 {
+  stop-color: var(--dew-c2);
+}
+
+.dew-stop-3 {
+  stop-color: var(--dew-c3);
+}
+
+/* Moving, the lens bends: its leading end stays blunt and its trailing end draws out, like a drop pulled along. */
+.dew-slider-thumb {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--dew-v) * (100% - var(--dew-tw)));
+  width: var(--dew-tw);
+  height: 24px;
+  margin-top: -12px;
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.22));
+}
+
+/* ---------------------------------------------------------------- content: matte */
+
+.dew-cnt {
+  --dew-fill: var(--dew-surface);
+  position: relative;
+  isolation: isolate;
+  display: block;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  background: none;
+  border-radius: 24px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.dew-cnt[data-pressed] {
+  z-index: 2;
+}
+
+/* The body of content is its own flat colour, cut to the same liquid outline as the glass. */
+.dew-cnt > .dew-glass {
+  background: var(--dew-fill);
+  transition: background-color 250ms ease-out;
+}
+
+.dew-cnt > .dew-body {
+  position: relative;
+  z-index: 1;
+  display: block;
+}
+
+.dew-cnt > .dew-glass > .dew-fx > .dew-glow {
+  width: 220px;
+  height: 220px;
+  margin: -110px;
+  background: radial-gradient(closest-side, var(--dew-c2) 0%, var(--dew-c1) 50%, transparent 100%);
+}
+
+.dew-cnt > .dew-glass > .dew-fx > .dew-glow::after {
+  content: none;
+}
+
+.dew-cnt[data-pressed] > .dew-glass > .dew-fx > .dew-glow {
+  opacity: 0.18;
+}
+
+.dew-cnt > .dew-glass > .dew-fx > .dew-bloom {
+  animation-duration: 1100ms;
+}
+
+/* A tile holds content, and colour would compete with it: a tile bends but shows no gradient. */
+.dew-cnt:not(.dew-row, .dew-flat, .dew-chip, .dew-field) > .dew-glass > .dew-fx {
+  display: none;
+}
+
+/* A flat button inside content: tinted with the app's colour. */
+.dew-flat {
+  display: flex;
+  min-height: 50px;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--dew-accent);
+  --dew-fill: color-mix(in srgb, var(--dew-accent) 14%, var(--dew-page));
+}
+
+.dew-flat > .dew-body {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dew-flat svg {
+  width: 20px;
+  height: 20px;
+}
+
+.dew-chip {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--dew-ink);
+  transition: color 250ms ease-out;
+}
+
+/* A chosen chip takes the app's colour, flat. */
+.dew-chip[aria-pressed="true"] {
+  --dew-fill: var(--dew-accent);
+  color: var(--dew-on-accent);
+}
+
+.dew-chip[aria-pressed="true"] .dew-bloom {
+  background: radial-gradient(
+    closest-side,
+    #fff 0%,
+    var(--dew-c4) 30%,
+    var(--dew-c3) 60%,
+    transparent 100%
+  );
+}
+
+.dew-row {
+  display: flex;
+  width: 100%;
+  min-height: 56px;
+  align-items: center;
+  border-radius: 20px;
+  --dew-fill: transparent;
+}
+
+/* A row that is ticked off is a pill of its own on the page. */
+.dew-check-row {
+  --dew-fill: var(--dew-surface);
+}
+
+.dew-row.dew-check-row[data-pressed] {
+  --dew-fill: color-mix(in srgb, var(--dew-surface) 90%, var(--dew-ink));
+}
+
+/* A plain row has no colour of its own until it is touched. */
+.dew-row[data-pressed] {
+  --dew-fill: var(--dew-track);
+}
+
+.dew-row > .dew-body {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 14px;
+  padding: 0 16px;
+  font-size: 17px;
+}
+
+.dew-check {
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+/* The circle is 14px larger than it looks all round, cut back to its shape, so it swells when a finger is near. */
+.dew-check-dot {
+  position: absolute;
+  inset: -14px;
+  clip-path: inset(14px round 999px);
+  background: var(--dew-track);
+}
+
+.dew-check-dot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--dew-accent);
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+}
+
+.dew-check > svg {
+  position: absolute;
+  inset: 4px;
+  width: 16px;
+  height: 16px;
+  color: var(--dew-on-accent);
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity 200ms ease-out,
+    scale 420ms var(--dew-spring) 60ms;
+}
+
+[aria-checked="true"] .dew-check-dot::before {
+  opacity: 1;
+}
+
+[aria-checked="true"] .dew-check > svg {
+  opacity: 1;
+  scale: 1;
+}
+
+.dew-row-text {
+  transition: color 300ms ease-out;
+}
+
+[aria-checked="true"] .dew-row-text {
+  color: var(--dew-ink-2);
+  text-decoration: line-through;
+}
+
+/* A picture that is part of an element's surface. It fills the body, overhang included, so it bends with the outline. */
+.dew-cover {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------------------------------------------------------------- control: slide to confirm */
+
+.dew-slide {
+  --dew-t: 0px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  height: 56px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--dew-ink-2);
+  box-shadow: 0 10px 26px -12px var(--dew-shade);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+.dew-slide > .dew-label {
+  position: relative;
+  z-index: 2;
+  padding-left: 40px;
+  pointer-events: none;
+  opacity: calc(1 - var(--dew-t) / 120px);
+}
+
+.dew-slide[data-done] > .dew-label {
+  padding-left: 0;
+  color: var(--dew-on-accent);
+  opacity: 1;
+}
+
+/* Colour fills the bar behind the thumb: the accent's neighbours, strongest next to the thumb. */
+.dew-slide-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--dew-t) + 14px + 70px);
+  background: linear-gradient(90deg, var(--dew-c1), var(--dew-c2) 60%, var(--dew-c3));
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent);
+  opacity: calc(var(--dew-t) / 60px);
+  transition: width var(--dew-spring-ms) var(--dew-spring);
+}
+
+.dew-slide[data-dragging] .dew-slide-fill {
+  transition: none;
+}
+
+.dew-slide[data-done] .dew-slide-fill {
+  width: 100%;
+  background: var(--dew-accent);
+  -webkit-mask-image: none;
+  mask-image: none;
+  opacity: 1;
+}
+
+.dew-slide-thumb {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  z-index: 3;
+  width: 48px;
+  height: 48px;
+  color: var(--dew-on-accent);
+  translate: var(--dew-t) 0;
+  transition: translate var(--dew-spring-ms) var(--dew-spring);
+}
+
+.dew-slide[data-dragging] > .dew-slide-thumb {
+  transition: none;
+}
+
+/* The thumb is a knob in the app's colour, and it swells under the finger like the bar around it. */
+.dew-slide-thumb > .dew-knob {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--dew-accent) 86%, #fff),
+    var(--dew-accent) 60%
+  );
+}
+
+.dew-slide-icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.dew-slide-thumb svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* ---------------------------------------------------------------- panels: popover, menu, select */
+
+.dew-pop {
+  position: relative;
+  display: inline-flex;
+}
+
+.dew-select-mark {
+  display: inline-flex;
+  color: var(--dew-ink-2);
+}
+
+.dew-ctl .dew-select-mark svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* A glass panel that pours out of its button like a drop: the script grows it from the corner nearest the button,
+   holds it to the button by a neck that lets go, and lets it wobble to rest. */
+.dew-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 30;
+  isolation: isolate;
+  min-width: 250px;
+  border-radius: 28px;
+  color: var(--dew-ink);
+  transform-origin: 28px 0;
+  scale: 0.3;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    scale 180ms var(--dew-glide),
+    opacity 140ms ease-out;
+}
+
+.dew-panel > .dew-back {
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow:
+    0 24px 48px -16px var(--dew-shade),
+    0 2px 8px rgb(0 0 0 / 0.08);
+}
+
+/* A closed panel keeps no blur alive. */
+.dew-panel:not([data-open]) > .dew-back {
+  display: none;
+}
+
+/* A touch inside a panel swells its outline; the colour belongs to the row that was touched. */
+.dew-panel > .dew-glass > .dew-fx {
+  display: none;
+}
+
+.dew-panel > .dew-glass {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.12) 0%, transparent 30%),
+    color-mix(in srgb, var(--dew-surface) 86%, transparent);
+}
+
+.dew-panel-body {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  padding: 8px 6px;
+}
+
+.dew-panel[data-align="end"] {
+  left: auto;
+  right: 0;
+  transform-origin: calc(100% - 28px) 0;
+}
+
+.dew-panel[data-side="top"] {
+  top: auto;
+  bottom: calc(100% + 8px);
+  transform-origin: 28px 100%;
+}
+
+.dew-panel[data-side="top"][data-align="end"] {
+  transform-origin: calc(100% - 28px) 100%;
+}
+
+/* Open, the script owns the scale. */
+.dew-panel[data-open] {
+  scale: 1;
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 120ms ease-out;
+}
+
+.dew-panel-pad > .dew-panel-body {
+  padding: 16px 18px;
+  font-size: 15px;
+  line-height: 21px;
+}
+
+.dew-menu-item {
+  min-height: 44px;
+  border-radius: 18px;
+  white-space: nowrap;
+}
+
+.dew-menu-item > .dew-body {
+  gap: 13px;
+  padding: 0 14px;
+}
+
+.dew-menu-item svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+.dew-menu-item[data-tone="danger"] {
+  color: var(--dew-danger);
+}
+
+.dew-menu-tick {
+  display: inline-flex;
+  width: 22px;
+  color: var(--dew-accent);
+}
+
+.dew-menu-line {
+  height: 1px;
+  margin: 6px 14px;
+  background: var(--dew-line);
+}
+
+.dew-menu-heading {
+  padding: 8px 14px 4px;
+  font-size: 13px;
+  color: var(--dew-ink-2);
+}
+
+/* ---------------------------------------------------------------- over the page: sheet, alert, toast */
+
+.dew-over {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.dew-over[data-open] {
+  pointer-events: auto;
+}
+
+.dew-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.32);
+  opacity: 0;
+  transition: opacity 250ms ease-out;
+}
+
+.dew-over[data-open] > .dew-scrim {
+  opacity: 1;
+}
+
+.dew-sheet,
+.dew-alert {
+  position: absolute;
+  color: var(--dew-ink);
+  background: color-mix(in srgb, var(--dew-surface) 82%, transparent);
+  -webkit-backdrop-filter: blur(28px) saturate(1.8);
+  backdrop-filter: blur(28px) saturate(1.8);
+  box-shadow:
+    inset 0 0 0 1px var(--dew-rim),
+    0 24px 60px -12px var(--dew-shade);
+}
+
+.dew-sheet {
+  left: 8px;
+  right: 8px;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 10px 16px 18px;
+  border-radius: 36px;
+  translate: 0 calc(100% + 24px);
+  transition: translate 260ms var(--dew-glide);
+}
+
+.dew-over[data-open] > .dew-sheet {
+  translate: 0 0;
+  transition: translate 520ms var(--dew-spring);
+}
+
+.dew-sheet-grip {
+  display: block;
+  width: 36px;
+  height: 5px;
+  margin: 0 auto 12px;
+  border-radius: 3px;
+  background: var(--dew-track);
+}
+
+.dew-sheet-title {
+  margin-bottom: 12px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.dew-alert {
+  left: 50%;
+  top: 50%;
+  width: min(320px, calc(100% - 48px));
+  padding: 22px 18px 16px;
+  border-radius: 32px;
+  text-align: center;
+  translate: -50% -50%;
+  scale: 0.7;
+  opacity: 0;
+  transition:
+    scale 160ms var(--dew-glide),
+    opacity 140ms ease-out;
+}
+
+.dew-over[data-open] > .dew-alert {
+  scale: 1;
+  opacity: 1;
+  transition:
+    scale var(--dew-spring-ms) var(--dew-spring),
+    opacity 120ms ease-out;
+}
+
+.dew-alert-title {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.dew-alert-text {
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--dew-ink-2);
+}
+
+.dew-alert-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.dew-alert-actions > .dew-ctl {
+  flex: 1;
+  padding: 0 10px;
+}
+
+.dew-ctl[data-danger] {
+  --dew-accent: var(--dew-danger);
+  --dew-on-accent: #fff;
+}
+
+.dew-toast {
+  position: fixed;
+  left: 50%;
+  top: max(14px, env(safe-area-inset-top));
+  z-index: 70;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--dew-ink);
+  background: color-mix(in srgb, var(--dew-surface) 80%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  backdrop-filter: blur(20px) saturate(1.8);
+  box-shadow:
+    inset 0 0 0 1px var(--dew-rim),
+    0 14px 30px -12px var(--dew-shade);
+  translate: -50% -90px;
+  scale: 0.6 0.8;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    translate 220ms var(--dew-glide),
+    scale 220ms var(--dew-glide),
+    opacity 180ms ease-out;
+}
+
+.dew-toast[data-open] {
+  translate: -50% 0;
+  scale: 1;
+  opacity: 1;
+  transition:
+    translate 520ms var(--dew-spring),
+    scale 520ms var(--dew-spring),
+    opacity 120ms ease-out;
+}
+
+.dew-toast svg {
+  width: 20px;
+  height: 20px;
+  color: var(--dew-accent);
+}
+
+/* ---------------------------------------------------------------- fields */
+
+.dew-input {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 17px;
+  color: var(--dew-ink);
+  background: none;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.dew-input::placeholder {
+  color: var(--dew-ink-2);
+}
+
+.dew-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.dew-field {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  border-radius: 18px;
+  cursor: text;
+}
+
+.dew-field-label {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  font-size: 17px;
+  color: var(--dew-ink-2);
+  transition: color 200ms ease-out;
+}
+
+.dew-field > .dew-input {
+  text-align: end;
+  caret-color: var(--dew-accent);
+}
+
+/* While typing, the field's outline is a thin line of the app's colour and its label takes it. */
+.dew-field > .dew-rim > path {
+  stroke: transparent;
+  stroke-width: 2;
+  transition: stroke 200ms ease-out;
+}
+
+.dew-field:focus-within > .dew-rim > path {
+  stroke: var(--dew-accent);
+}
+
+.dew-field:focus-within > .dew-field-label {
+  color: var(--dew-accent);
+}
+
+.dew-search {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  height: 48px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 16px;
+  border-radius: 999px;
+  box-shadow: 0 10px 26px -12px var(--dew-shade);
+  cursor: text;
+}
+
+.dew-search > .dew-input {
+  z-index: 2;
+  caret-color: var(--dew-accent);
+}
+
+.dew-search-icon {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  color: var(--dew-ink-2);
+}
+
+.dew-search-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.dew-search-clear {
+  z-index: 2;
+  width: 32px;
+  min-height: 32px;
+  flex: none;
+  justify-content: center;
+  padding: 0;
+  color: var(--dew-ink-2);
+  --dew-fill: var(--dew-track);
+}
+
+.dew-search-clear > .dew-body {
+  display: flex;
+}
+
+.dew-search-clear svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------------------------------------------------------------- content: fold and badge */
+
+.dew-fold-title {
+  flex: 1;
+  font-weight: 600;
+}
+
+.dew-fold-mark {
+  display: inline-flex;
+  color: var(--dew-ink-2);
+  transition: rotate var(--dew-spring-ms) var(--dew-spring);
+}
+
+.dew-fold-mark svg {
+  width: 18px;
+  height: 18px;
+}
+
+.dew-fold[data-open] .dew-fold-mark {
+  rotate: 180deg;
+}
+
+.dew-fold-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 380ms var(--dew-glide),
+    opacity 250ms ease-out;
+}
+
+.dew-fold-body > div {
+  overflow: hidden;
+}
+
+.dew-fold[data-open] > .dew-fold-body {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.dew-fold-text {
+  padding: 2px 16px 14px;
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--dew-ink-2);
+}
+
+.dew-badge {
+  display: inline-flex;
+  min-width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 7px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dew-ink-2);
+  background: var(--dew-track);
+}
+
+.dew-badge[data-tone="accent"] {
+  color: var(--dew-on-accent);
+  background: var(--dew-accent);
+}
+
+/* ---------------------------------------------------------------- content: long text, calendar */
+
+.dew-area {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 12px 16px;
+}
+
+.dew-area > .dew-field-label {
+  font-size: 13px;
+}
+
+.dew-area > .dew-input {
+  resize: none;
+  text-align: start;
+  line-height: 22px;
+}
+
+.dew-cal {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  min-width: 280px;
+}
+
+.dew-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dew-cal-title {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.dew-cal-step {
+  width: 36px;
+  justify-content: center;
+  padding: 0;
+  color: var(--dew-accent);
+  --dew-fill: transparent;
+}
+
+.dew-cal-step svg {
+  width: 18px;
+  height: 18px;
+}
+
+.dew-cal-back {
+  display: flex;
+  rotate: 180deg;
+}
+
+.dew-cal-step > .dew-body {
+  display: flex;
+}
+
+.dew-cal-day[data-pressed],
+.dew-cal-step[data-pressed] {
+  --dew-fill: var(--dew-track);
+}
+
+.dew-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  justify-items: center;
+  row-gap: 2px;
+}
+
+.dew-cal-week {
+  padding: 4px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--dew-ink-2);
+}
+
+.dew-cal-day {
+  width: 38px;
+  min-height: 38px;
+  justify-content: center;
+  padding: 0;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  --dew-fill: transparent;
+}
+
+.dew-cal-day[data-today] {
+  font-weight: 700;
+  color: var(--dew-accent);
+}
+
+.dew-cal-day[aria-pressed="true"] {
+  color: var(--dew-on-accent);
+}
+
+/* ---------------------------------------------------------------- tooltip and loading */
+
+.dew-tip {
+  position: relative;
+  display: inline-flex;
+}
+
+.dew-tip-text {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  z-index: 40;
+  padding: 6px 12px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--dew-ink);
+  background: color-mix(in srgb, var(--dew-surface) 92%, transparent);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow:
+    inset 0 0 0 1px var(--dew-rim),
+    0 10px 24px -10px var(--dew-shade);
+  transform-origin: 50% 100%;
+  translate: -50% 0;
+  scale: 0.5;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    scale 140ms var(--dew-glide),
+    opacity 120ms ease-out;
+}
+
+.dew-tip:hover > .dew-tip-text,
+.dew-tip:focus-within > .dew-tip-text {
+  scale: 1;
+  opacity: 1;
+  transition:
+    scale var(--dew-spring-ms) var(--dew-spring) 250ms,
+    opacity 120ms ease-out 250ms;
+}
+
+.dew-progress {
+  position: relative;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--dew-track);
+}
+
+.dew-progress > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--dew-accent);
+  transition: width 500ms var(--dew-glide);
+}
+
+/* With no length known, a band of the gradient runs along the track. */
+.dew-progress[data-open] > span {
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--dew-c1),
+    var(--dew-c2),
+    var(--dew-c3),
+    transparent
+  );
+  animation: dew-run 1300ms ease-in-out infinite;
+}
+
+@keyframes dew-run {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 225% 0;
+  }
+}
+
+.dew-spinner {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 10%,
+    var(--dew-c1),
+    var(--dew-c2),
+    var(--dew-c3)
+  );
+  -webkit-mask: radial-gradient(closest-side, transparent 68%, #000 72%);
+  mask: radial-gradient(closest-side, transparent 68%, #000 72%);
+  animation: dew-spin 800ms linear infinite;
+}
+
+@keyframes dew-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.dew-skeleton {
+  display: block;
+  border-radius: 8px;
+  background: var(--dew-track);
+  animation: dew-breathe 1400ms ease-in-out infinite;
+}
+
+@keyframes dew-breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* ---------------------------------------------------------------- content: a row that slides to act */
+
+.dew-swipe {
+  position: relative;
+}
+
+.dew-swipe > .dew-row {
+  translate: var(--dew-s, 0px) 0;
+  touch-action: pan-y;
+}
+
+/* What waits under the row: the action's colour, in the row's own shape where it rests. The script gives it the
+   same swell as the row above it, so the two bend as one piece. */
+.dew-swipe-bed {
+  position: absolute;
+  inset: -14px;
+  display: none;
+  color: #fff;
+  background: var(--dew-accent);
+  opacity: var(--dew-show, 0);
+  pointer-events: none;
+}
+
+.dew-swipe-bed[data-tone="danger"] {
+  background: var(--dew-danger);
+}
+
+.dew-swipe-bed[data-tone="plain"] {
+  color: var(--dew-ink);
+  background: color-mix(in srgb, var(--dew-ink) 22%, var(--dew-page));
+}
+
+.dew-swipe[data-side="trailing"] > .dew-swipe-bed[data-side="trailing"],
+.dew-swipe[data-side="leading"] > .dew-swipe-bed[data-side="leading"] {
+  display: block;
+}
+
+/* While the row is being dragged the drop carries the gradient. */
+.dew-swipe-bed:not([data-tone])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, var(--dew-c1), var(--dew-c2), var(--dew-c3));
+  opacity: 0;
+  transition: opacity 500ms ease-out;
+}
+
+.dew-swipe[data-dragging] > .dew-swipe-bed:not([data-tone])::before {
+  opacity: 0.75;
+  transition: opacity 120ms ease-out;
+}
+
+.dew-swipe-icon {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  margin-top: -12px;
+  place-items: center;
+  scale: var(--dew-pop, 0.6);
+  transition: scale 380ms var(--dew-spring);
+}
+
+.dew-swipe-bed[data-side="trailing"] > .dew-swipe-icon {
+  right: 46px;
+}
+
+.dew-swipe-bed[data-side="leading"] > .dew-swipe-icon {
+  left: 46px;
+}
+
+.dew-swipe-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Far enough to act on release: the icon jumps. */
+.dew-swipe[data-commit] .dew-swipe-icon {
+  scale: 1.35;
+}
+
+/* ---------------------------------------------------------------- calm */
+
+@media (prefers-reduced-motion: reduce) {
+  .dew-ctl,
+  .dew-cnt,
+  .dew-slider-thumb,
+  .dew-switch-thumb,
+  .dew-seg-item {
+    scale: 1 !important;
+  }
+
+  .dew-ctl {
+    translate: none;
+  }
+
+  .dew-bloom {
+    display: none;
+  }
+
+  .dew-seg-lens,
+  .dew-switch-thumb {
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

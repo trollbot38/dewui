@@ -1,0 +1,247 @@
+/* The playground's own layout. The design language itself is packages/dew/dew.css. */
+
+.lab {
+  position: relative;
+  min-height: 100dvh;
+  overflow-x: clip;
+  padding: 20px 16px 150px;
+  font-family: inherit;
+}
+
+.lab-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+/* Soft colour far behind everything, so the glass has something to catch. */
+.lab-air {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lab-air > i {
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.12;
+}
+
+.lab-air > i:nth-child(1) {
+  left: -30vmax;
+  top: -25vmax;
+  background: var(--dew-c1);
+}
+
+.lab-air > i:nth-child(2) {
+  right: -35vmax;
+  top: 20vmax;
+  background: var(--dew-c3);
+}
+
+.lab-air > i:nth-child(3) {
+  left: -20vmax;
+  bottom: -40vmax;
+  background: var(--dew-c4);
+}
+
+.lab h1 {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.lab h2 {
+  margin: 36px 0 4px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.lab-note {
+  margin: 0 0 14px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--dew-ink-2);
+}
+
+.lab-try {
+  margin: 18px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--dew-ink-2);
+}
+
+.lab-settings {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.lab-stack {
+  display: grid;
+  gap: 10px;
+}
+
+.lab-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.lab-spread {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* A stand-in for a recipe photo, so glass can be judged over a picture. */
+.lab-photo {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  aspect-ratio: 4 / 3;
+  background:
+    radial-gradient(60% 50% at 30% 35%, #f6c463 0%, transparent 70%),
+    radial-gradient(45% 40% at 70% 30%, #e2553d 0%, transparent 70%),
+    radial-gradient(50% 45% at 60% 75%, #5a8f3c 0%, transparent 70%),
+    radial-gradient(40% 40% at 20% 80%, #f3e9d2 0%, transparent 70%),
+    linear-gradient(135deg, #7a3b1d, #2c1a10);
+}
+
+.lab-photo-top {
+  position: absolute;
+  inset: 12px 12px auto;
+  display: flex;
+  justify-content: space-between;
+}
+
+.lab-photo-foot {
+  position: absolute;
+  inset: auto 12px 12px;
+}
+
+.lab-panel {
+  padding: 6px 16px;
+  border-radius: 24px;
+  background: var(--dew-surface);
+}
+
+.lab-panel > .lab-spread {
+  min-height: 52px;
+}
+
+.lab-panel > .lab-spread + .lab-spread {
+  border-top: 0.5px solid var(--dew-line);
+}
+
+.lab-panel-pad {
+  padding: 14px 16px 8px;
+}
+
+.lab-value {
+  font-variant-numeric: tabular-nums;
+  color: var(--dew-ink-2);
+}
+
+.lab-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* The photo is the tile's cover: it fills the top of the tile's surface, overhang included, and bends with it. */
+.lab-tile-photo {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(100% - 82px);
+}
+
+.lab-tile-gap {
+  display: block;
+  aspect-ratio: 1;
+}
+
+.lab-tile-photo[data-n="1"] {
+  background:
+    radial-gradient(55% 50% at 35% 40%, #f2b84b 0%, transparent 70%),
+    radial-gradient(45% 45% at 70% 65%, #d9482f 0%, transparent 70%),
+    linear-gradient(160deg, #5b2a14, #1f120b);
+}
+
+.lab-tile-photo[data-n="2"] {
+  background:
+    radial-gradient(55% 50% at 60% 35%, #9ccf6a 0%, transparent 70%),
+    radial-gradient(45% 45% at 30% 70%, #f1ead8 0%, transparent 70%),
+    linear-gradient(200deg, #23402a, #0f1c12);
+}
+
+.lab-tile-text {
+  display: block;
+  height: 68px;
+  padding: 12px 14px 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 21px;
+}
+
+.lab-tile-sub {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--dew-ink-2);
+}
+
+/* The bar at the foot of the screen: glass over whatever scrolls under it. */
+.lab-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  padding: 0 16px;
+}
+
+.lab-dock-row {
+  display: flex;
+  width: 100%;
+  max-width: 440px;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.lab-dock-row > .dew-seg {
+  flex: 1;
+}
+
+.lab-ideas {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--dew-ink-2);
+}
+
+.lab-ideas > li + li {
+  margin-top: 8px;
+}
+
+.lab-ideas b {
+  color: var(--dew-ink);
+  font-weight: 600;
+}

@@ -1,0 +1,196 @@
+/* The site's own layout and type. The design language itself is src/dew.css. */
+
+html {
+  background: #000;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.site-nav > .dew-seg {
+  flex: 1;
+}
+
+.site-link {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dew-accent);
+  text-decoration: none;
+}
+
+/* ---------------------------------------------------------------- docs */
+
+.docs-inner {
+  max-width: 720px;
+}
+
+.docs h1 + .lab-note {
+  margin-top: 6px;
+}
+
+.docs code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+
+.docs h3 {
+  margin: 22px 0 6px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.docs-kind {
+  text-transform: capitalize;
+}
+
+.docs-prose p,
+.docs-rules {
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--dew-ink-2);
+}
+
+.docs-rules {
+  margin: 0 0 8px;
+  padding-left: 26px;
+}
+
+.docs-rules li {
+  margin-bottom: 8px;
+}
+
+.docs-rules b,
+.docs-prose b {
+  color: var(--dew-ink);
+}
+
+.docs-links {
+  margin: 0 0 8px;
+  padding-left: 20px;
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--dew-ink-2);
+}
+
+.docs a {
+  color: var(--dew-accent);
+  text-decoration: none;
+}
+
+.docs-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 8px 0 4px;
+  font-size: 15px;
+}
+
+.docs-code {
+  position: relative;
+  margin: 10px 0;
+  border-radius: 18px;
+  background: var(--dew-surface);
+}
+
+.docs-code pre {
+  margin: 0;
+  overflow-x: auto;
+  padding: 14px 84px 14px 16px;
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.docs-copy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  min-height: 30px;
+  font-size: 13px;
+  --dew-fill: color-mix(in srgb, var(--dew-ink) 12%, var(--dew-surface));
+}
+
+.docs-card {
+  margin: 14px 0 26px;
+  scroll-margin-top: 16px;
+}
+
+.docs-card > header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.docs-card h4 {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.docs-card > p {
+  margin: 6px 0 10px;
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--dew-ink-2);
+}
+
+.docs-props {
+  margin: 0;
+  border-radius: 18px;
+  padding: 4px 16px;
+  background: var(--dew-surface);
+}
+
+.docs-props > div {
+  padding: 10px 0;
+}
+
+.docs-props > div + div {
+  border-top: 0.5px solid var(--dew-line);
+}
+
+.docs-props dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.docs-props dd {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--dew-ink-2);
+}
+
+.docs-type {
+  color: var(--dew-ink);
+}
+
+.docs-what {
+  display: block;
+}

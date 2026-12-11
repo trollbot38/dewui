@@ -1,0 +1,58 @@
+# Dew
+
+> A design language where everything you touch bends like liquid. React components and one stylesheet (`dewui`). At rest, colour is the app's one main colour; a gradient worked out from that colour shows only during touch or motion.
+
+Wrap the app in `DewRoot`, import `dewui/dew.css` once, and use the components below. Read AGENTS.md before writing a new component: every part that can be touched must bend.
+
+## Docs
+
+- [AGENTS.md](AGENTS.md): how to use Dew in an app, how to build a new component, and how to prove it bends
+- [PRINCIPLES.md](PRINCIPLES.md): the rules every component follows
+- [docs/components.md](docs/components.md): every component with its props and an example
+- [docs/components.json](docs/components.json): the same, for programs
+
+## Components
+
+### foundation
+
+- `DewRoot`: The wrapper every Dew component must sit inside. It carries the tokens and sets the page's colours.
+- `useGlass`: The hook that makes an element of your own bend. Spread `handlers` and set `ref` on the element; give it a `.dew-glass` child for its body (or render `<DewGlass />` for full glass with blur and rim). Mark a touchable part inside it with class `dew-inner` (sized 14px larger all round, see AGENTS.md).
+
+### control
+
+- `DewButton`: A glass button. Its outline swells where the finger lands and it leans after a finger that drags away.
+- `DewGroup`: Buttons that share one row, such as a stepper.
+- `DewSegmented`: One choice out of a few. A lens marks the choice, stretches as it travels, and bends with the bar under a touch. Also the tab bar at the foot of a screen.
+- `DewSwitch`: On or off. On is the accent, flat. The track and the knob swell together under the finger.
+- `DewSlider`: A value on a line. The track swells around the knob while it is held, and the knob's trailing end draws out as it moves.
+- `DewSlideToConfirm`: An action that needs a deliberate slide. The bar swells around the thumb, fills with the gradient behind it, and confirms when released past the far end.
+- `DewSearch`: A search bar. Glass, because it floats over what it searches. Its clear button bends too.
+
+### content
+
+- `DewContent`: Anything on the page that can be tapped: a tile, a row, a tinted button, a chip. Flat at rest, it swells under the finger. Tiles show no gradient; rows, chips and flat buttons bloom.
+- `DewCheckRow`: A list row that is ticked off. A visible pill at rest; the circle fills with the accent and swells when a finger is near.
+- `DewSwipeRow`: A row that slides aside to act: one action each way, its colour and icon showing under the row. Past 100px (or a quick flick) letting go runs the action; short of it the row springs back. The row and the colour under it bend as one piece.
+- `DewCheck`: The tick circle of a row. It reads `aria-checked` from the row around it. Use inside `DewSwipeRow` or a `DewContent` row.
+- `DewChip`: A small choice that stays chosen. Chosen, it is the accent, flat.
+- `DewField`: One line of text to type, with its label inside. It swells where touched; while typing, its outline and label are the accent.
+- `DewTextArea`: Several lines of text to type, with its label above.
+- `DewCalendar`: A month of days to pick one from. Every day bends; the chosen day is the accent.
+- `DewAccordion`: A heading that opens to show what is under it.
+
+### panel
+
+- `DewMenu`: A list of actions on a glass panel that pours out of its button like a drop. Each row bends.
+- `DewSelect`: One value out of a list, shown on a button; the list is a menu with a tick on the current value.
+- `DewPopover`: A glass panel that pours out of its button and holds anything.
+- `DewSheet`: A glass sheet that rises from the foot of the screen. A touch on the dimmed page behind it, or Escape, closes it.
+- `DewAlert`: A question that must be answered before anything else.
+
+### feedback
+
+- `DewBadge`: A small label on content: a count or a state.
+- `DewToast`: A short word from the app that drops in at the top of the screen. The app decides when it leaves.
+- `DewTooltip`: A few words that explain a control, shown while a pointer rests on it or it has keyboard focus. It does not show on touch.
+- `DewProgress`: How far along something is. With no `value`, a band of the gradient runs along the track.
+- `DewSpinner`: Work under way with no length to show. It moves, so it wears the gradient.
+- `DewSkeleton`: The shape of content that has not arrived yet.

@@ -1,0 +1,90 @@
+# Dew: guide for agents
+
+Dew is a design language where everything you touch bends like liquid. It ships as one React package, `dewui`, and one stylesheet. This file is the whole guide: how to use Dew in an app, how to change Dew itself, and how to prove a change is right. The rules it enforces are in [PRINCIPLES.md](PRINCIPLES.md); every component is listed with its props in [docs/components.md](docs/components.md) and, for programs, [docs/components.json](docs/components.json).
+
+## Use Dew in an app
+
+```bash
+npm install dewui
+```
+
+```tsx
+import { DewRoot, DewButton } from "dewui";
+import "dewui/dew.css"; // once, anywhere
+
+export function App() {
+  return (
+    <DewRoot accent="#2f7cf6" theme="auto">
+      <DewButton tone="accent" onClick={save}>Save</DewButton>
+    </DewRoot>
+  );
+}
+```
+
+Rules for app code:
+
+- **Everything sits inside one `DewRoot`.** It carries the tokens. A component outside it has no colours and no springs.
+- **Set the colour once, on `DewRoot`.** `accent` is the app's main colour. Never pick gradient colours; Dew works them out from the accent (`--dew-c1` to `--dew-c4`).
+- **Choose the kind by where the thing lives.** Something that floats over the page (a toolbar button, a tab bar, a search bar, a menu) is a control: `DewButton`, `DewSegmented`, `DewSearch`, `DewMenu`. Something that is part of the page (a tile, a list row, a tag, a form field) is content: `DewContent`, `DewCheckRow`, `DewChip`, `DewField`.
+- **One accent button per screen.** `tone="accent"` marks the action that matters.
+- **Icons are yours.** Pass any React icon as children; Dew sizes `svg` elements inside its components.
+- **Panels render in place.** `DewMenu`, `DewPopover`, `DewSheet`, `DewAlert` and `DewToast` are not portalled. Keep them inside `DewRoot`, and away from ancestors that clip (`overflow: hidden`) or have a `transform` or `filter`.
+- **Never put `filter`, `opacity` below 1, `mask` or `clip-path` on an ancestor of glass.** Each of those stops the glass from blurring what is behind it.
+- **Server rendering:** the package is client code (`"use client"` is in the bundle). Import it from server components freely.
+- **No wrapper styles needed.** Do not restyle `dew-*` classes from the app. To change a look, change a token on `DewRoot` (`style={{ "--dew-surface": "#fff" }}`).
+
+Tokens an app may set on `DewRoot`: `--dew-accent`, `--dew-on-accent`, `--dew-danger`, `--dew-page`, `--dew-surface`, `--dew-ink`, `--dew-ink-2`.
+
+## Work on Dew itself
+
+```bash
+npm install
+npm run dev        # the playground and docs at http://localhost:3001
+npm run check      # everything CI runs: types, docs, build, site, bend audit
+```
+
+| Path | What it is |
+| --- | --- |
+| `src/dew.css` | Every style and token. Classes start with `dew-`, tokens with `--dew-`. |
+| `src/shape.ts` | The maths: `outline()` draws a rounded box whose edge swells near a point; `stepSpring()` advances a spring. |
+| `src/glass.ts` | `useGlass`: the hook that makes an element bend under a finger. |
+| `src/controls.tsx`, `content.tsx`, `fields.tsx`, `overlays.tsx`, `swipe.tsx`, `more.tsx`, `root.tsx` | The components. |
+| `src/index.ts` | The public API. |
+| `docs/components.json` | The one place a component is described. `npm run docs` writes `docs/components.md`, `llms.txt` and `llms-full.txt` from it. |
+| `site/` | The playground and docs site (Vite). `site/src/Playground.tsx` shows every component. |
+| `scripts/audit.mjs` | The bend audit. |
+
+### How the bend works
+
+An element that bends has a body, a child with class `dew-glass`, that is 14px (`PAD`) larger than the element on every side and is cut back to the element's shape with `clip-path: path(...)`. `useGlass` redraws that path every frame while a finger is down: the rounded box, with each point of its edge pushed outward by a bell of its distance to the finger. The height of the swell and its reach ride two springs that are out of step, which is what reads as liquid. Nothing copies or redraws the page.
+
+- A **control** renders `<DewGlass />`: the blur of the page (`dew-back`), the body (`dew-glass`) and the rim (`dew-rim`).
+- **Content** renders only a `dew-glass` body with a flat fill (`--dew-fill`).
+- A **part inside** an element that can be touched (a knob, the lens on a chosen segment, a tick circle) carries class `dew-inner`. It is also 14px larger than it looks on every side and cut back with `clip-path: inset(14px round 999px)` in CSS; `useGlass` on the element around it gives it the same swell.
+
+### Add or change a component
+
+1. Read [PRINCIPLES.md](PRINCIPLES.md). The two rules most often broken: every part that can be touched bends, and the gradient shows only during touch or motion.
+2. Build it on `useGlass`. Do not answer a touch with `scale` on the whole element. Do not start a gradient at a border.
+3. Export it from `src/index.ts` with the `Dew` prefix.
+4. Describe it in `docs/components.json` (summary, every prop, one example), then run `npm run docs`.
+5. Add it to `site/src/Playground.tsx`, so it can be tried and so the audit sees it.
+6. Run `npm run check`. It fails if a touchable part does not bend, if the docs are stale, or if the registry and the exports disagree.
+7. If the change makes or alters a rule, edit PRINCIPLES.md in the same change. Write the rule as it stands now, not as a history.
+
+### The bend audit
+
+`npm run audit` opens the built site in a headless browser and, for every element a user can touch (buttons, switches, sliders, checkboxes, inputs, tabs, menu items):
+
+- finds the element that bends for it (the nearest `useGlass` host),
+- presses it, and checks that the host's outline changed while the finger was down,
+- checks that any `dew-inner` part under the finger changed too.
+
+A component that is not in the playground is not audited, so step 5 above is not optional.
+
+## Conventions
+
+- TypeScript, React 19, no other runtime dependency.
+- Comments say why. Each exported component has a one-paragraph doc comment that says what the user sees.
+- Reduced motion: with the system setting on, nothing swells or blooms. Keep that working.
+- Docs and comments use plain words. Say what a thing is the first time it is named.
