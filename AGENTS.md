@@ -48,7 +48,7 @@ An app built from its own buttons, or from another component library, does not n
 - Parts inside an element (a switch's knob, a tick circle) need the Dew component: `DewSwitch`, `DewSegmented`, `DewSlider`, and `DewCheck`, which also swells inside a row that `adopt` bends.
 - `theme="class"` on `DewRoot` follows a `dark` class on an element around it (Tailwind's way).
 
-Tokens an app may set on `DewRoot`: `--dew-accent`, `--dew-on-accent`, `--dew-danger`, `--dew-success`, `--dew-page`, `--dew-surface`, `--dew-ink`, `--dew-ink-2`.
+Tokens an app may set on `DewRoot`: `--dew-accent`, `--dew-on-accent`, `--dew-danger`, `--dew-page`, `--dew-surface`, `--dew-ink`, `--dew-ink-2`.
 
 ## Work on Dew itself
 
