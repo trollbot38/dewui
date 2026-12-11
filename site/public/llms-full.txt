@@ -66,7 +66,7 @@ Dew is a design language where everything you touch bends like liquid. It ships 
 ## Use Dew in an app
 
 ```bash
-npm install dewui
+npm install https://github.com/trollbot38/dewui/releases/latest/download/dewui.tgz
 ```
 
 ```tsx
@@ -114,6 +114,7 @@ npm run check      # everything CI runs: types, docs, build, site, bend audit
 | `docs/components.json` | The one place a component is described. `npm run docs` writes `docs/components.md`, `llms.txt` and `llms-full.txt` from it. |
 | `site/` | The playground and docs site (Vite). `site/src/Playground.tsx` shows every component. |
 | `scripts/audit.mjs` | The bend audit. |
+| `.github/workflows/` | `ci.yml` runs `npm run check`; `pages.yml` puts the site on GitHub Pages; `release.yml` cuts a release when a tag `v*` is pushed (bump `version` in package.json first). |
 
 ### How the bend works
 
