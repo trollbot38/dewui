@@ -69,7 +69,7 @@ npm run check      # everything CI runs: types, docs, build, site, bend audit
 | `docs/components.json` | The one place a component is described. `npm run docs` writes `docs/components.md`, `llms.txt` and `llms-full.txt` from it. |
 | `site/` | The playground and docs site (Vite). `site/src/Playground.tsx` shows every component. |
 | `scripts/audit.mjs` | The bend audit. |
-| `.github/workflows/` | `ci.yml` runs `npm run check`; `pages.yml` puts the site on GitHub Pages; `release.yml` cuts a release when a tag `v*` is pushed (bump `version` in package.json first). |
+| `.github/workflows/` | `ci.yml` runs `npm run check`; `pages.yml` puts the site on GitHub Pages; `release.yml` cuts a release when a tag `v*` is pushed (bump `version` in package.json first): the package goes to npm as `@trollbot38/dewui` through npm's trusted publishing, with no token. |
 
 ### How the bend works
 
