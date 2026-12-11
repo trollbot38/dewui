@@ -1,5 +1,3 @@
-
-
 import {
   type CSSProperties,
   type HTMLAttributes,
@@ -52,7 +50,17 @@ export function DewSwipeRow({
   children: ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
-  const glass = useGlass<HTMLDivElement>();
+  // The row leans under the finger once the press shows (not while a finger that may scroll waits).
+  const glass = useGlass<HTMLDivElement>({
+    onPress: () => {
+      const s = live.current;
+      if (!stillMotion()) {
+        s.lean.to = 1;
+        s.reach.to = 1;
+      }
+      wake();
+    },
+  });
   const actions = useRef({ trailing, leading });
   actions.current = { trailing, leading };
   const live = useRef<{
@@ -97,10 +105,15 @@ export function DewSwipeRow({
     el.style.setProperty("--dew-s", `${x.toFixed(1)}px`);
     const far = Math.abs(x);
     el.style.setProperty("--dew-show", Math.min(1, far / ACT).toFixed(3));
-    el.style.setProperty("--dew-pop", (0.6 + 0.6 * Math.min(1, far / ACT)).toFixed(3));
+    el.style.setProperty(
+      "--dew-pop",
+      (0.6 + 0.6 * Math.min(1, far / ACT)).toFixed(3),
+    );
     const side = x < 0 ? "trailing" : x > 0 ? "leading" : "";
     if (el.dataset.side !== side) el.dataset.side = side;
-    const bed = el.querySelector<HTMLElement>(`:scope > .dew-swipe-bed[data-side="${side}"]`);
+    const bed = el.querySelector<HTMLElement>(
+      `:scope > .dew-swipe-bed[data-side="${side}"]`,
+    );
     if (!bed) return;
     // The colour under the row is the row's own shape where it rests, with the same swell at the finger as the row
     // above it. The two bend as one piece, and the row slides across it.
@@ -115,7 +128,7 @@ export function DewSwipeRow({
           amp: Math.min(7, h * 0.16) * s.lean.x,
           reach: Math.max(26, Math.min(h, 64) * 0.8) * (1 + 0.3 * s.reach.x),
         },
-      ]
+      ],
     );
     bed.style.clipPath = `path("${d}")`;
   };
@@ -132,7 +145,10 @@ export function DewSwipeRow({
       stepSpring(s.reach, 13, 0.4, dt);
       paint();
       // A row on its way out runs its action as soon as it is out of sight.
-      if (s.after && Math.abs(s.x.x) > (root.current?.offsetWidth ?? 0) * 1.05) {
+      if (
+        s.after &&
+        Math.abs(s.x.x) > (root.current?.offsetWidth ?? 0) * 1.05
+      ) {
         const after = s.after;
         s.after = null;
         after();
@@ -189,7 +205,9 @@ export function DewSwipeRow({
     const x = s.x.x;
     const act =
       Math.abs(x) > ACT ||
-      (Math.abs(x) > FLICK.far && Math.sign(d.v) === Math.sign(x) && Math.abs(d.v) > FLICK.speed);
+      (Math.abs(x) > FLICK.far &&
+        Math.sign(d.v) === Math.sign(x) &&
+        Math.abs(d.v) > FLICK.speed);
     const action = x < 0 ? actions.current.trailing : actions.current.leading;
     if (act && action) {
       // The row leaves the way it was going, the action runs, and the row comes back if it is still there.
@@ -207,13 +225,20 @@ export function DewSwipeRow({
     wake();
   };
 
-  const bed = (action: DewSwipeAction | undefined, side: "trailing" | "leading") =>
+  const bed = (
+    action: DewSwipeAction | undefined,
+    side: "trailing" | "leading",
+  ) =>
     action ? (
       <span
         className="dew-swipe-bed"
         data-side={side}
         data-tone={action.color ? "own" : action.tone}
-        style={action.color ? ({ "--dew-bed": action.color } as CSSProperties) : undefined}
+        style={
+          action.color
+            ? ({ "--dew-bed": action.color } as CSSProperties)
+            : undefined
+        }
         aria-hidden
       >
         <span className="dew-swipe-icon">{action.icon}</span>
@@ -237,11 +262,6 @@ export function DewSwipeRow({
           const box = root.current?.getBoundingClientRect();
           s.fx = e.clientX - (box?.left ?? 0);
           s.y = e.clientY - (box?.top ?? 0);
-          if (!stillMotion()) {
-            s.lean.to = 1;
-            s.reach.to = 1;
-          }
-          wake();
           s.moved = false;
           s.after = null;
           s.drag = {
@@ -266,7 +286,11 @@ export function DewSwipeRow({
           const dx = e.clientX - d.fromX;
           if (!d.on) {
             // Only a mostly sideways move starts a slide, so a list still scrolls.
-            if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - d.fromY)) return;
+            if (
+              Math.abs(dx) < 6 ||
+              Math.abs(dx) < Math.abs(e.clientY - d.fromY)
+            )
+              return;
             d.on = true;
             s.moved = true;
             onSlideStart?.();
@@ -278,10 +302,12 @@ export function DewSwipeRow({
           d.v = 0.6 * d.v + 0.4 * (((e.clientX - d.lastX) / dt) * 1000);
           d.lastX = e.clientX;
           d.lastT = e.timeStamp;
-          const has = dx < 0 ? actions.current.trailing : actions.current.leading;
+          const has =
+            dx < 0 ? actions.current.trailing : actions.current.leading;
           // With nothing to do that way, the row only gives a little. Past 250px it gives a fifth.
           let x = has ? dx : Math.sign(dx) * Math.min(24, Math.abs(dx) * 0.2);
-          if (Math.abs(x) > 250) x = Math.sign(x) * (250 + (Math.abs(x) - 250) * 0.2);
+          if (Math.abs(x) > 250)
+            x = Math.sign(x) * (250 + (Math.abs(x) - 250) * 0.2);
           s.x.x = x;
           s.x.to = x;
           s.x.v = 0;

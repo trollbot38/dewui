@@ -1,5 +1,3 @@
-
-
 import {
   type PointerEvent as ReactPointerEvent,
   type RefObject,
@@ -8,8 +6,17 @@ import {
   useRef,
 } from "react";
 
-import { bloom } from "./press";
-import { type Bump, onResize, outline, PAD, settled, type Spring, stepSpring, stillMotion } from "./shape";
+import { bloom, SLOP_PX, TOUCH_WAIT_MS } from "./press";
+import {
+  type Bump,
+  onResize,
+  outline,
+  PAD,
+  settled,
+  type Spring,
+  stepSpring,
+  stillMotion,
+} from "./shape";
 
 /** The membrane: quick, and loose enough to overshoot and wobble once as it settles. */
 export const MEMBRANE = { omega: 22, zeta: 0.36 };
@@ -26,6 +33,8 @@ type State = {
   start: { x: number; y: number; id: number } | null;
   frame: number;
   last: number;
+  /** The timer of a finger's press that waits to see whether the finger scrolls. */
+  wait: number;
 };
 
 function radii(el: HTMLElement): [number, number, number, number] {
@@ -45,7 +54,8 @@ function rubber(d: number, limit: number): number {
 }
 
 /** Everything that bends by itself: a touchable part belongs to the nearest of these around it. */
-const HOSTS = ".dew-cnt, .dew-ctl, .dew-seg, .dew-switch, .dew-search, .dew-slide, .dew-bend, [data-dew-live]";
+const HOSTS =
+  ".dew-cnt, .dew-ctl, .dew-seg, .dew-switch, .dew-search, .dew-slide, .dew-bend, [data-dew-live]";
 
 /**
  * A part inside an element that bends (a knob, the lens on the chosen segment, a tick circle: class `dew-inner`)
@@ -66,11 +76,17 @@ export function bendParts(el: HTMLElement, x: number, y: number, bump: Bump) {
     // The nearer the finger is to the part, the more the part swells; far from it, the part keeps its shape.
     const px = (hr.left + x * kx - r.left) / k - PAD;
     const py = (hr.top + y * kx - r.top) / k - PAD;
-    const away = Math.hypot(Math.max(0, -px, px - pw), Math.max(0, -py, py - ph));
+    const away = Math.hypot(
+      Math.max(0, -px, px - pw),
+      Math.max(0, -py, py - ph),
+    );
     const inner: Bump = {
       x: px,
       y: py,
-      amp: Math.sign(bump.amp) * Math.min(Math.abs(bump.amp), ph * 0.2) * Math.exp(-((away / bump.reach) ** 2)),
+      amp:
+        Math.sign(bump.amp) *
+        Math.min(Math.abs(bump.amp), ph * 0.2) *
+        Math.exp(-((away / bump.reach) ** 2)),
       reach: bump.reach,
     };
     part.style.clipPath = `path("${outline(pw, ph, [999, 999, 999, 999], [inner])}")`;
@@ -88,12 +104,16 @@ export function bendParts(el: HTMLElement, x: number, y: number, bump: Bump) {
 export function useGlass<T extends HTMLElement>(
   opts: {
     gel?: boolean;
+    /** Runs when a press shows: at once for a mouse or pen, after `TOUCH_WAIT_MS` for a finger that did not scroll. */
+    onPress?: () => void;
     /** More swells to draw on the outline, for an element that moves on its own. Call `draw` after changing them. */
     extra?: RefObject<Bump[]>;
-  } = {}
+  } = {},
 ) {
   const host = useRef<T | null>(null);
   const more = useRef(opts.extra);
+  const onPress = useRef(opts.onPress);
+  onPress.current = opts.onPress;
   const state = useRef<State>({
     swell: { x: 0, v: 0, to: 0 },
     reach: { x: 0, v: 0, to: 0 },
@@ -102,6 +122,7 @@ export function useGlass<T extends HTMLElement>(
     start: null,
     frame: 0,
     last: 0,
+    wait: 0,
   });
 
   const draw = useCallback(() => {
@@ -120,7 +141,10 @@ export function useGlass<T extends HTMLElement>(
         reach: Math.max(26, Math.min(h, 64) * 0.8) * (1 + 0.3 * s.reach.x),
       },
     ];
-    const d = outline(w, h, radii(el), [...bumps, ...(more.current?.current ?? [])]);
+    const d = outline(w, h, radii(el), [
+      ...bumps,
+      ...(more.current?.current ?? []),
+    ]);
     if (body) {
       body.style.clipPath = `path("${d}")`;
       body.style.setProperty("--dew-x", `${s.x + PAD}px`);
@@ -185,8 +209,28 @@ export function useGlass<T extends HTMLElement>(
     };
   };
 
+  // The press shows: the outline swells under the finger and colour blooms from it.
+  const press = (el: HTMLElement) => {
+    const s = state.current;
+    s.wait = 0;
+    el.setAttribute("data-pressed", "");
+    if (!stillMotion()) {
+      s.swell.to = 1;
+      s.reach.to = 1;
+    }
+    draw();
+    bloom(el.querySelector(":scope > .dew-glass > .dew-fx"), el, {
+      x: s.x + PAD,
+      y: s.y + PAD,
+    });
+    run();
+    onPress.current?.();
+  };
+
   const release = (el: HTMLElement) => {
     const s = state.current;
+    clearTimeout(s.wait);
+    s.wait = 0;
     s.start = null;
     s.swell.to = 0;
     s.reach.to = 0;
@@ -210,23 +254,26 @@ export function useGlass<T extends HTMLElement>(
         s.x = p.x;
         s.y = p.y;
         s.start = { x: e.clientX, y: e.clientY, id: e.pointerId };
-        el.setAttribute("data-pressed", "");
-        if (!still()) {
-          s.swell.to = 1;
-          s.reach.to = 1;
-        }
-        draw();
-        bloom(el.querySelector(":scope > .dew-glass > .dew-fx"), el, {
-          x: p.x + PAD,
-          y: p.y + PAD,
-        });
+        clearTimeout(s.wait);
+        if (e.pointerType === "touch")
+          s.wait = window.setTimeout(() => press(el), TOUCH_WAIT_MS);
+        else press(el);
         if (opts.gel) el.setPointerCapture(e.pointerId);
-        run();
       },
       onPointerMove(e: ReactPointerEvent<T>) {
         const s = state.current;
         if (!s.start || s.start.id !== e.pointerId) return;
         const el = e.currentTarget;
+        // A finger that moves before its press shows is scrolling: nothing lights.
+        if (
+          s.wait &&
+          Math.hypot(e.clientX - s.start.x, e.clientY - s.start.y) > SLOP_PX
+        ) {
+          clearTimeout(s.wait);
+          s.wait = 0;
+          s.start = null;
+          return;
+        }
         const p = at(el, e);
         // The swell slides to stay under the finger.
         s.x = p.x;
@@ -234,22 +281,27 @@ export function useGlass<T extends HTMLElement>(
         if (opts.gel && !still()) {
           el.style.setProperty(
             "--dew-dx",
-            `${(rubber(e.clientX - s.start.x, 40) * 0.3).toFixed(2)}px`
+            `${(rubber(e.clientX - s.start.x, 40) * 0.3).toFixed(2)}px`,
           );
           el.style.setProperty(
             "--dew-dy",
-            `${(rubber(e.clientY - s.start.y, 40) * 0.3).toFixed(2)}px`
+            `${(rubber(e.clientY - s.start.y, 40) * 0.3).toFixed(2)}px`,
           );
         }
       },
       onPointerUp(e: ReactPointerEvent<T>) {
+        const s = state.current;
+        // A quick tap shows its press now, then lets go. A cancelled touch (the page scrolled) shows nothing.
+        if (s.wait && s.start?.id === e.pointerId && e.type === "pointerup")
+          press(e.currentTarget);
         release(e.currentTarget);
       },
       onPointerCancel(e: ReactPointerEvent<T>) {
         release(e.currentTarget);
       },
       onPointerLeave(e: ReactPointerEvent<T>) {
-        if (!e.currentTarget.hasPointerCapture(e.pointerId)) release(e.currentTarget);
+        if (!e.currentTarget.hasPointerCapture(e.pointerId))
+          release(e.currentTarget);
       },
     },
   };
