@@ -1695,7 +1695,11 @@
   font-size: 13px;
 }
 
+/* The text grows with what is typed, from `rows` lines up to any max-height the app puts on the field; then it scrolls. */
 .dew-area > .dew-input {
+  flex: 0 1 auto;
+  min-height: calc(var(--dew-rows, 3) * 22px);
+  field-sizing: content;
   resize: none;
   text-align: start;
   line-height: 22px;

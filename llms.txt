@@ -37,7 +37,7 @@ Wrap the app in `DewRoot`, import `@trollbot38/dewui/dew.css` once, and use the 
 - `DewCheck`: The tick circle of a row. It reads `aria-checked` from the row around it, and swells when a finger is near it. Use inside `DewSwipeRow`, a `DewContent` row, or any row that `adopt` bends.
 - `DewChip`: A small choice that stays chosen. Chosen, it is the accent, flat.
 - `DewField`: One line of text to type, with its label inside. It swells where touched; while typing, its outline and label are the accent.
-- `DewTextArea`: Several lines of text to type, with its label above.
+- `DewTextArea`: Several lines of text to type, with its label above. It grows with the text, from `rows` lines up to a max-height put on the field.
 - `DewCalendar`: A month of days to pick one from. Every day bends; the chosen day is the accent.
 - `DewAccordion`: A heading that opens to show what is under it.
 
