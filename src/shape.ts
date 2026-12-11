@@ -112,3 +112,16 @@ export function stepSpring(s: Spring, omega: number, zeta: number, dt: number) {
 
 /** True when a spring has come to rest at its target. */
 export const settled = (s: Spring) => Math.abs(s.x - s.to) < 0.002 && Math.abs(s.v) < 0.02;
+
+/** True when the person asked the system for less motion. Also true where there is no screen to ask (a test runner). */
+export function stillMotion(): boolean {
+  return typeof matchMedia !== "function" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/** Calls `run` when any of the elements changes size, where the browser can tell; returns the way to stop. */
+export function onResize(els: Element[], run: () => void): () => void {
+  if (typeof ResizeObserver === "undefined") return () => {};
+  const seen = new ResizeObserver(run);
+  for (const el of els) seen.observe(el);
+  return () => seen.disconnect();
+}

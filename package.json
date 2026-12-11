@@ -1,6 +1,6 @@
 {
   "name": "@trollbot38/dewui",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Dew: a design language where everything you touch bends like liquid. React components and one stylesheet.",
   "license": "MIT",
   "type": "module",
@@ -14,13 +14,15 @@
     "PRINCIPLES.md",
     "llms.txt"
   ],
-  "main": "./dist/index.js",
+  "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs",
+      "default": "./dist/index.js"
     },
     "./dew.css": "./dist/dew.css",
     "./components.json": "./docs/components.json"

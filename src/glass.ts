@@ -9,7 +9,7 @@ import {
 } from "react";
 
 import { bloom } from "./press";
-import { type Bump, outline, PAD, settled, type Spring, stepSpring } from "./shape";
+import { type Bump, onResize, outline, PAD, settled, type Spring, stepSpring, stillMotion } from "./shape";
 
 /** The membrane: quick, and loose enough to overshoot and wobble once as it settles. */
 export const MEMBRANE = { omega: 22, zeta: 0.36 };
@@ -168,12 +168,10 @@ export function useGlass<T extends HTMLElement>(
     const el = host.current;
     if (!el) return;
     draw();
-    const seen = new ResizeObserver(draw);
-    seen.observe(el);
-    for (const part of el.querySelectorAll(".dew-inner")) seen.observe(part);
+    const stop = onResize([el, ...el.querySelectorAll(".dew-inner")], draw);
     const s = state.current;
     return () => {
-      seen.disconnect();
+      stop();
       cancelAnimationFrame(s.frame);
       s.frame = 0;
     };
@@ -198,7 +196,7 @@ export function useGlass<T extends HTMLElement>(
     run();
   };
 
-  const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = stillMotion;
 
   return {
     ref: host,

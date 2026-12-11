@@ -92,6 +92,7 @@ Rules for app code:
 - **Icons are yours.** Pass any React icon as children; Dew sizes `svg` elements inside its components.
 - **Panels render in place.** `DewMenu`, `DewPopover`, `DewSheet`, `DewAlert` and `DewToast` are not portalled. Keep them inside `DewRoot`, and away from ancestors that clip (`overflow: hidden`) or have a `transform` or `filter`.
 - **Never put `filter`, `opacity` below 1, `mask` or `clip-path` on an ancestor of glass.** Each of those stops the glass from blurring what is behind it.
+- **Tests:** the package ships ES modules and CommonJS, so Jest loads it as it is. Where there is no screen (jsdom), the components render and nothing moves.
 - **Server rendering:** the package is client code (`"use client"` is in the bundle). Import it from server components freely.
 - **No wrapper styles needed.** Do not restyle `dew-*` classes from the app. To change a look, change a token on `DewRoot` (`style={{ "--dew-surface": "#fff" }}`).
 

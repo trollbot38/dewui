@@ -15,7 +15,7 @@ import {
 } from "react";
 
 import { useGlass } from "./glass";
-import { outline, settled, type Spring, stepSpring, trackOutline } from "./shape";
+import { onResize, outline, settled, type Spring, stepSpring, stillMotion, trackOutline } from "./shape";
 
 /**
  * What every glass control is made of: the blur of the page behind it, the body (the material, cut to the outline,
@@ -323,12 +323,11 @@ export function DewSlider({
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const seen = new ResizeObserver(() => setWidth(el.offsetWidth));
-    seen.observe(el);
+    const stop = onResize([el], () => setWidth(el.offsetWidth));
     setWidth(el.offsetWidth);
     const a = anim.current;
     return () => {
-      seen.disconnect();
+      stop();
       cancelAnimationFrame(a.frame);
       a.frame = 0;
     };
@@ -371,7 +370,7 @@ export function DewSlider({
         const box = e.currentTarget.getBoundingClientRect();
         a.fx = e.clientX - box.left;
         a.fy = e.clientY - box.top;
-        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) a.swell.to = 1;
+        if (!stillMotion()) a.swell.to = 1;
         if (!a.frame) a.frame = requestAnimationFrame((t) => loop.current(t));
         onChange(valueAt(e.clientX));
       }}

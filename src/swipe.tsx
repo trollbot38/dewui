@@ -9,7 +9,7 @@ import {
 } from "react";
 
 import { useGlass } from "./glass";
-import { outline, type Spring, stepSpring } from "./shape";
+import { outline, type Spring, stepSpring, stillMotion } from "./shape";
 
 export type DewSwipeAction = {
   label: string;
@@ -228,7 +228,7 @@ export function DewSwipeRow({
           const box = root.current?.getBoundingClientRect();
           s.fx = e.clientX - (box?.left ?? 0);
           s.y = e.clientY - (box?.top ?? 0);
-          if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          if (!stillMotion()) {
             s.lean.to = 1;
             s.reach.to = 1;
           }
