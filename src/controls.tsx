@@ -171,10 +171,13 @@ export function DewSwitch({
   checked,
   onChange,
   label,
-}: {
+  className,
+  ...rest
+}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onChange" | "children"> & {
   checked: boolean;
   onChange: (checked: boolean) => void;
-  label: string;
+  /** Its name for screen readers. Leave out when `aria-labelledby` points at visible text. */
+  label?: string;
 }) {
   const sweep = useRef<HTMLSpanElement>(null);
   const glass = useGlass<HTMLButtonElement>();
@@ -184,7 +187,8 @@ export function DewSwitch({
       role="switch"
       aria-checked={checked}
       aria-label={label}
-      className="dew-switch"
+      {...rest}
+      className={`dew-switch${className ? ` ${className}` : ""}`}
       ref={glass.ref}
       {...glass.handlers}
       onClick={() => {

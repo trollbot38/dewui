@@ -16,8 +16,8 @@ Wrap the app in `DewRoot`, import `@trollbot38/dewui/dew.css` once, and use the 
 ### foundation
 
 - `DewRoot`: The wrapper every Dew component must sit inside. It carries the tokens and sets the page's colours.
-- `useGlass`: The hook that makes an element of your own bend. Spread `handlers` and set `ref` on the element; give it a `.dew-glass` child for its body (or render `<DewGlass />` for full glass with blur and rim). Mark a touchable part inside it with class `dew-inner` (sized 14px larger all round, see AGENTS.md).
-- `adoptTouches`: What `adopt` on `DewRoot` runs: makes every button, link and tappable role under an element bend, without changing how it is built. Use it directly when `.dew` sits on `<body>` (an app with portals). While an element is touched it gets a body cut to the liquid outline, wearing the element's own background and border; at rest nothing is added. `data-dew="off"` leaves an element and all inside it alone, `data-dew="on"` adds one. Returns a function that stops it.
+- `useGlass`: The hook that makes an element of your own bend. Spread `handlers` and set `ref` on the element, and give it class `dew-bend` and a border radius; give it a `.dew-glass` child for its body (or render `<DewGlass />` for full glass with blur and rim). Mark a touchable part inside it with class `dew-inner` (sized 14px larger all round, see AGENTS.md).
+- `adoptTouches`: What `adopt` on `DewRoot` runs: makes every button, link and tappable role under an element bend, without changing how it is built. Use it directly when `.dew` sits on `<body>` (an app with portals). While an element is touched it gets a body cut to the liquid outline, wearing the element's own background and border; at rest nothing is added. `data-dew="off"` leaves an element and all inside it alone, `data-dew="on"` adds one, and `data-dew="group"` makes an element the one shape that bends for every button inside it. A `DewCheck` inside an adopted row swells when the finger is near it. Returns a function that stops it.
 
 ### control
 
@@ -34,7 +34,7 @@ Wrap the app in `DewRoot`, import `@trollbot38/dewui/dew.css` once, and use the 
 - `DewContent`: Anything on the page that can be tapped: a tile, a row, a tinted button, a chip. Flat at rest, it swells under the finger. Tiles show no gradient; rows, chips and flat buttons bloom.
 - `DewCheckRow`: A list row that is ticked off. A visible pill at rest; the circle fills with the accent and swells when a finger is near.
 - `DewSwipeRow`: A row that slides aside to act: one action each way, its colour and icon showing under the row. Past 100px (or a quick flick) letting go runs the action; short of it the row springs back. The row and the colour under it bend as one piece.
-- `DewCheck`: The tick circle of a row. It reads `aria-checked` from the row around it. Use inside `DewSwipeRow` or a `DewContent` row.
+- `DewCheck`: The tick circle of a row. It reads `aria-checked` from the row around it, and swells when a finger is near it. Use inside `DewSwipeRow`, a `DewContent` row, or any row that `adopt` bends.
 - `DewChip`: A small choice that stays chosen. Chosen, it is the accent, flat.
 - `DewField`: One line of text to type, with its label inside. It swells where touched; while typing, its outline and label are the accent.
 - `DewTextArea`: Several lines of text to type, with its label above.

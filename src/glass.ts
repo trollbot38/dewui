@@ -44,6 +44,39 @@ function rubber(d: number, limit: number): number {
   return Math.sign(d) * limit * (1 - 1 / ((Math.abs(d) * 0.55) / limit + 1));
 }
 
+/** Everything that bends by itself: a touchable part belongs to the nearest of these around it. */
+const HOSTS = ".dew-cnt, .dew-ctl, .dew-seg, .dew-switch, .dew-search, .dew-slide, .dew-bend, [data-dew-live]";
+
+/**
+ * A part inside an element that bends (a knob, the lens on the chosen segment, a tick circle: class `dew-inner`)
+ * swells with the outline around it. `x` and `y` are the touch, in px from the element's top-left corner.
+ */
+export function bendParts(el: HTMLElement, x: number, y: number, bump: Bump) {
+  const parts = el.querySelectorAll<HTMLElement>(".dew-inner");
+  if (!parts.length) return;
+  const hr = el.getBoundingClientRect();
+  const kx = el.offsetWidth ? hr.width / el.offsetWidth : 1;
+  for (const part of parts) {
+    if (part.closest(HOSTS) !== el) continue;
+    const r = part.getBoundingClientRect();
+    const k = part.offsetWidth ? r.width / part.offsetWidth : 1;
+    const pw = part.offsetWidth - 2 * PAD;
+    const ph = part.offsetHeight - 2 * PAD;
+    if (pw <= 0 || ph <= 0) continue;
+    // The nearer the finger is to the part, the more the part swells; far from it, the part keeps its shape.
+    const px = (hr.left + x * kx - r.left) / k - PAD;
+    const py = (hr.top + y * kx - r.top) / k - PAD;
+    const away = Math.hypot(Math.max(0, -px, px - pw), Math.max(0, -py, py - ph));
+    const inner: Bump = {
+      x: px,
+      y: py,
+      amp: Math.sign(bump.amp) * Math.min(Math.abs(bump.amp), ph * 0.2) * Math.exp(-((away / bump.reach) ** 2)),
+      reach: bump.reach,
+    };
+    part.style.clipPath = `path("${outline(pw, ph, [999, 999, 999, 999], [inner])}")`;
+  }
+}
+
 /**
  * Glass that behaves like liquid under a finger. The element holds a `.dew-glass` body (the material, clipped to the
  * outline), a `.dew-rim` svg (the outline's light) and optionally a `.dew-label`.
@@ -98,33 +131,7 @@ export function useGlass<T extends HTMLElement>(
       rim.setAttribute("height", String(h + 2 * PAD));
       rim.firstElementChild?.setAttribute("d", d);
     }
-    // A part inside the control (a knob, the lens on the chosen segment) swells with the outline around it.
-    const hr = el.getBoundingClientRect();
-    const kx = w ? hr.width / w : 1;
-    for (const part of el.querySelectorAll<HTMLElement>(".dew-inner")) {
-      if (part.closest(".dew-cnt, .dew-ctl, .dew-seg, .dew-switch, .dew-search, .dew-slide") !== el)
-        continue;
-      const r = part.getBoundingClientRect();
-      const k = part.offsetWidth ? r.width / part.offsetWidth : 1;
-      const pw = part.offsetWidth - 2 * PAD;
-      const ph = part.offsetHeight - 2 * PAD;
-      if (pw <= 0 || ph <= 0) continue;
-      // The nearer the finger is to the part, the more the part swells; far from it, the part keeps its shape.
-      const px = (hr.left + s.x * kx - r.left) / k - PAD;
-      const py = (hr.top + s.y * kx - r.top) / k - PAD;
-      const away = Math.hypot(Math.max(0, -px, px - pw), Math.max(0, -py, py - ph));
-      const reach = bumps[0].reach;
-      const inner: Bump = {
-        x: px,
-        y: py,
-        amp:
-          Math.sign(bumps[0].amp) *
-          Math.min(Math.abs(bumps[0].amp), ph * 0.2) *
-          Math.exp(-((away / reach) ** 2)),
-        reach,
-      };
-      part.style.clipPath = `path("${outline(pw, ph, [999, 999, 999, 999], [inner])}")`;
-    }
+    bendParts(el, s.x, s.y, bumps[0]);
     const label = el.querySelector<HTMLElement>(":scope > .dew-label");
     if (label) {
       label.style.transformOrigin = `${s.x - label.offsetLeft}px ${s.y - label.offsetTop}px`;

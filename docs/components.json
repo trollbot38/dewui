@@ -153,8 +153,12 @@
         {
           "name": "label",
           "type": "string",
-          "required": true,
-          "description": "Accessible name. Show the visible label next to the switch yourself."
+          "description": "Accessible name. Leave out when `aria-labelledby` points at visible text."
+        },
+        {
+          "name": "...rest",
+          "type": "ButtonHTMLAttributes<HTMLButtonElement>",
+          "description": "`disabled`, `aria-labelledby`, `className` and so on."
         }
       ],
       "example": "<DewSwitch label=\"Reminders\" checked={on} onChange={setOn} />"
@@ -325,6 +329,11 @@
           "description": "Runs when the row slides right."
         },
         {
+          "name": "onSlideStart",
+          "type": "() => void",
+          "description": "Called when a touch turns into a slide, for an app that also times a long press on the row."
+        },
+        {
           "name": "children",
           "type": "ReactNode",
           "required": true,
@@ -341,8 +350,14 @@
     {
       "name": "DewCheck",
       "kind": "content",
-      "summary": "The tick circle of a row. It reads `aria-checked` from the row around it. Use inside `DewSwipeRow` or a `DewContent` row.",
-      "props": [],
+      "summary": "The tick circle of a row. It reads `aria-checked` from the row around it, and swells when a finger is near it. Use inside `DewSwipeRow`, a `DewContent` row, or any row that `adopt` bends.",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra classes for the circle."
+        }
+      ],
       "example": "<DewCheck />"
     },
     {
@@ -773,7 +788,7 @@
     {
       "name": "useGlass",
       "kind": "foundation",
-      "summary": "The hook that makes an element of your own bend. Spread `handlers` and set `ref` on the element; give it a `.dew-glass` child for its body (or render `<DewGlass />` for full glass with blur and rim). Mark a touchable part inside it with class `dew-inner` (sized 14px larger all round, see AGENTS.md).",
+      "summary": "The hook that makes an element of your own bend. Spread `handlers` and set `ref` on the element, and give it class `dew-bend` and a border radius; give it a `.dew-glass` child for its body (or render `<DewGlass />` for full glass with blur and rim). Mark a touchable part inside it with class `dew-inner` (sized 14px larger all round, see AGENTS.md).",
       "props": [
         {
           "name": "gel",
@@ -792,7 +807,7 @@
     {
       "name": "adoptTouches",
       "kind": "foundation",
-      "summary": "What `adopt` on `DewRoot` runs: makes every button, link and tappable role under an element bend, without changing how it is built. Use it directly when `.dew` sits on `<body>` (an app with portals). While an element is touched it gets a body cut to the liquid outline, wearing the element's own background and border; at rest nothing is added. `data-dew=\"off\"` leaves an element and all inside it alone, `data-dew=\"on\"` adds one. Returns a function that stops it.",
+      "summary": "What `adopt` on `DewRoot` runs: makes every button, link and tappable role under an element bend, without changing how it is built. Use it directly when `.dew` sits on `<body>` (an app with portals). While an element is touched it gets a body cut to the liquid outline, wearing the element's own background and border; at rest nothing is added. `data-dew=\"off\"` leaves an element and all inside it alone, `data-dew=\"on\"` adds one, and `data-dew=\"group\"` makes an element the one shape that bends for every button inside it. A `DewCheck` inside an adopted row swells when the finger is near it. Returns a function that stops it.",
       "props": [
         {
           "name": "root",

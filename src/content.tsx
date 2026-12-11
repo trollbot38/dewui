@@ -38,9 +38,9 @@ export function DewContent({ as = "card", cover, className, children, ...rest }:
 }
 
 /** The circle of a row that is ticked off. It reads `aria-checked` from the row around it. */
-export function DewCheck() {
+export function DewCheck({ className }: { className?: string }) {
   return (
-    <span className="dew-check" aria-hidden>
+    <span className={`dew-check${className ? ` ${className}` : ""}`} aria-hidden>
       <span className="dew-check-dot dew-inner" />
       <svg
         viewBox="0 0 16 16"

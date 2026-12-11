@@ -60,6 +60,7 @@ const ITEMS = ["2 lb beef", "3 lamb chops", "1 cabbage", "Soy sauce"];
 
 /** The playground: every component, on a page that can be tapped. */
 export function Playground({ nav }: { nav?: ReactNode }) {
+  const [ownTick, setOwnTick] = useState(false);
   const [accent, setAccent] = useState<keyof typeof ACCENTS>("red");
   const [theme, setTheme] = useState<"light" | "dark">("dark");
   const [scope, setScope] = useState<"all" | "favorites" | "drafts">("all");
@@ -450,6 +451,26 @@ export function Playground({ nav }: { nav?: ReactNode }) {
           <a className="plain plain-soft" href="#/docs">
             A link
           </a>
+        </div>
+        <div className="lab-line" style={{ marginTop: 10 }}>
+          <div className="plain-group" role="group" aria-label="Two buttons in one pill" data-dew="group">
+            <button type="button" className="plain">
+              One
+            </button>
+            <button type="button" className="plain">
+              pill
+            </button>
+          </div>
+          <button
+            type="button"
+            className="plain plain-soft"
+            role="checkbox"
+            aria-checked={ownTick}
+            onClick={() => setOwnTick(!ownTick)}
+            style={{ gap: 10 }}
+          >
+            <DewCheck />A tick of Dew's
+          </button>
         </div>
 
         <h2>The rules</h2>

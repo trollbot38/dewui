@@ -40,8 +40,11 @@ An app built from its own buttons, or from another component library, does not n
 - `<DewRoot adopt>` bends every `button`, `a[href]` and tappable role inside it (`adoptTouches(element)` does the same for any element, such as `document.body` when the app uses portals; then put `class="dew"` and `data-theme` on that element yourself).
 - While an element is touched, Dew gives it a body cut to the liquid outline, wearing the element's own background and border. At rest nothing is added to the page.
 - `data-dew="off"` leaves an element and everything inside it alone. `data-dew="on"` adds an element that has no button role.
+- `data-dew="group"` on a container makes it the one shape that bends for every button inside it (a pill of toolbar buttons).
+- A panel from another library (a Radix or Headless UI menu) pours out of its button with the `dew-pour` animation: set `transform-origin` to the corner at the button, run `animation: dew-pour 720ms linear both` when it opens and `dew-pour-back` when it shuts.
+- An element of the app's own with a picture (a tile that is a link) bends through `useGlass`: give the element class `dew-bend` and a border radius, spread the hook's `ref` and `handlers` on it, and put the picture inside a child with class `dew-glass`, which is the body that swells. Text on top of it goes beside that child, not inside it.
 - An element with `overflow: hidden` round a picture keeps its edge still. Build a tile with `DewContent` and `cover`.
-- Parts inside an element (a switch's knob, a tick circle) do not bend this way. Use the Dew component: `DewSwitch`, `DewCheck`, `DewSegmented`, `DewSlider`.
+- Parts inside an element (a switch's knob, a tick circle) need the Dew component: `DewSwitch`, `DewSegmented`, `DewSlider`, and `DewCheck`, which also swells inside a row that `adopt` bends.
 - `theme="class"` on `DewRoot` follows a `dark` class on an element around it (Tailwind's way).
 
 Tokens an app may set on `DewRoot`: `--dew-accent`, `--dew-on-accent`, `--dew-danger`, `--dew-page`, `--dew-surface`, `--dew-ink`, `--dew-ink-2`.
