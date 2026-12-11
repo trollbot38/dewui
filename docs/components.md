@@ -290,7 +290,7 @@ One line of text to type, with its label inside. It swells where touched; while 
 
 ### DewTextArea
 
-Several lines of text to type, with its label above.
+Several lines of text to type, with its label above. It grows with the text, from `rows` lines up to a max-height put on the field.
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |

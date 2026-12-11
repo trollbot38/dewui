@@ -417,7 +417,7 @@
     {
       "name": "DewTextArea",
       "kind": "content",
-      "summary": "Several lines of text to type, with its label above.",
+      "summary": "Several lines of text to type, with its label above. It grows with the text, from `rows` lines up to a max-height put on the field.",
       "props": [
         {
           "name": "label",
