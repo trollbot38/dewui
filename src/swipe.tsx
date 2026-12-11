@@ -1,6 +1,7 @@
 
 
 import {
+  type CSSProperties,
   type HTMLAttributes,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
@@ -15,8 +16,10 @@ export type DewSwipeAction = {
   label: string;
   icon: ReactNode;
   onSelect: () => void;
-  /** `danger` removes something; `success` finishes or puts away something; `plain` is a quiet action. The default wears the app's colour. */
-  tone?: "danger" | "success" | "plain";
+  /** `danger` removes something; `plain` is a quiet action. The default wears the app's colour. */
+  tone?: "danger" | "plain";
+  /** The app's own colour for the space the row leaves (any CSS colour), in place of a tone. */
+  color?: string;
 };
 
 /** Slide this far and let go, and the action runs, in px. */
@@ -206,7 +209,13 @@ export function DewSwipeRow({
 
   const bed = (action: DewSwipeAction | undefined, side: "trailing" | "leading") =>
     action ? (
-      <span className="dew-swipe-bed" data-side={side} data-tone={action.tone} aria-hidden>
+      <span
+        className="dew-swipe-bed"
+        data-side={side}
+        data-tone={action.color ? "own" : action.tone}
+        style={action.color ? ({ "--dew-bed": action.color } as CSSProperties) : undefined}
+        aria-hidden
+      >
         <span className="dew-swipe-icon">{action.icon}</span>
       </span>
     ) : null;

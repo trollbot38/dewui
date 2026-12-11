@@ -321,7 +321,7 @@
         {
           "name": "trailing",
           "type": "DewSwipeAction",
-          "description": "Runs when the row slides left. `{ label, icon, onSelect, tone?: \"danger\" | \"success\" | \"plain\" }`."
+          "description": "Runs when the row slides left. `{ label, icon, onSelect, tone?: \"danger\" | \"plain\", color?: string }`. `color` is the app's own CSS colour for the space the row leaves, in place of a tone."
         },
         {
           "name": "leading",
