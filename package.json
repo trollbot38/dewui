@@ -1,6 +1,6 @@
 {
   "name": "@trollbot38/dewui",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Dew: a design language where everything you touch bends like liquid. React components and one stylesheet.",
   "license": "MIT",
   "type": "module",

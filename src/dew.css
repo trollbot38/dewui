@@ -26,6 +26,7 @@
   --dew-accent: #e5484d;
   --dew-on-accent: #fff;
   --dew-danger: #e5484d;
+  --dew-success: #22c55e;
   /* The accent's neighbours: the same strength of colour, a step round the wheel each way. */
   --dew-c1: oklch(from var(--dew-accent) 0.7 0.2 calc(h - 42));
   --dew-c2: oklch(from var(--dew-accent) 0.68 0.22 h);
@@ -1926,6 +1927,10 @@
 
 .dew-swipe-bed[data-tone="danger"] {
   background: var(--dew-danger);
+}
+
+.dew-swipe-bed[data-tone="success"] {
+  background: var(--dew-success);
 }
 
 .dew-swipe-bed[data-tone="plain"] {
