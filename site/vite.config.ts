@@ -10,7 +10,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@trollbot38/dewui/dew.css": fileURLToPath(new URL("../src/dew.css", import.meta.url)),
-      @trollbot38/dewui: fileURLToPath(new URL("../src/index.ts", import.meta.url)),
+      "@trollbot38/dewui": fileURLToPath(new URL("../src/index.ts", import.meta.url)),
     },
   },
   build: { outDir: "dist", emptyOutDir: true },
