@@ -1537,6 +1537,18 @@
 .dew-field > .dew-input {
   text-align: end;
   caret-color: var(--dew-accent);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* A bare field has no label of its own, so its text starts at the edge. */
+.dew-bare > .dew-input {
+  text-align: start;
+}
+
+.dew-field:has(> .dew-input:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 /* While typing, the field's outline is a thin line of the app's colour and its label takes it. */

@@ -1,6 +1,6 @@
 
 
-import { type InputHTMLAttributes, type ReactNode, useId, useState } from "react";
+import { type InputHTMLAttributes, type ReactNode, type Ref, useId, useState } from "react";
 
 import { DewContent } from "./content";
 import { Glass } from "./controls";
@@ -38,18 +38,22 @@ const CHEVRON = (
   </svg>
 );
 
-/** A line of text to type, part of the page. It swells where it is touched and wears the app's colour while typing. */
+/**
+ * A line of text to type, part of the page. It swells where it is touched and wears the app's colour while typing.
+ * With no `label` the field is bare: the app names it with its own label or `aria-label`, and the text starts at the edge.
+ */
 export function DewField({
   label,
   className,
+  ref,
   ...rest
-}: InputHTMLAttributes<HTMLInputElement> & { label: string }) {
+}: InputHTMLAttributes<HTMLInputElement> & { label?: string; ref?: Ref<HTMLInputElement> }) {
   const glass = useGlass<HTMLLabelElement>();
   return (
     <label
       ref={glass.ref}
       {...glass.handlers}
-      className={`dew-cnt dew-field${className ? ` ${className}` : ""}`}
+      className={`dew-cnt dew-field${label ? "" : " dew-bare"}${className ? ` ${className}` : ""}`}
     >
       <span className="dew-glass" aria-hidden>
         <span className="dew-fx">
@@ -59,8 +63,8 @@ export function DewField({
       <svg className="dew-rim" aria-hidden>
         <path />
       </svg>
-      <span className="dew-field-label">{label}</span>
-      <input {...rest} className="dew-input" />
+      {label ? <span className="dew-field-label">{label}</span> : null}
+      <input {...rest} ref={ref} className="dew-input" />
     </label>
   );
 }

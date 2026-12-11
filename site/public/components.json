@@ -394,8 +394,17 @@
         {
           "name": "label",
           "type": "string",
-          "required": true,
-          "description": "Shown at the start of the field."
+          "description": "Shown at the start of the field. Leave it out for a bare field that the app names itself (its own label, or `aria-label`)."
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLInputElement>",
+          "description": "The text box itself, to focus or measure it."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Added to the field, the part that bends."
         },
         {
           "name": "...rest",
@@ -413,8 +422,17 @@
         {
           "name": "label",
           "type": "string",
-          "required": true,
-          "description": "Shown above the text."
+          "description": "Shown above the text. Leave it out for a bare field that the app names itself (its own label, or `aria-label`)."
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLTextAreaElement>",
+          "description": "The text box itself, to focus or measure it."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Added to the field, the part that bends."
         },
         {
           "name": "...rest",
