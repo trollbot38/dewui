@@ -1,13 +1,13 @@
 name: Release
 
-# Push a tag like v0.1.0 to cut a release: the built package is attached to a GitHub release, and published to npm
-# when the repo has an NPM_TOKEN secret.
+# Push a tag like v0.1.0 to cut a release: the built package is attached to a GitHub release and published to npm.
 on:
   push:
     tags: ["v*"]
 
 permissions:
   contents: write
+  id-token: write
 
 jobs:
   release:
@@ -30,8 +30,17 @@ jobs:
       - run: gh release create "$GITHUB_REF_NAME" *.tgz --title "$GITHUB_REF_NAME" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
-      - name: Publish to npm
-        if: env.NPM_TOKEN != ''
+      # npm's trusted publishing: npm takes GitHub's word that this workflow in this repo is the publisher, so no
+      # token is kept anywhere. It needs a current npm, `id-token: write` above, and this workflow named as a trusted
+      # publisher in the package's settings on npmjs.com.
+      - run: npm install -g npm@latest
+      - name: Publish to npm (trusted publishing)
+        id: trusted
+        continue-on-error: true
+        run: npm publish --access public
+      # Until the package names this workflow as its trusted publisher, a token in the NPM_TOKEN secret publishes.
+      - name: Publish to npm (token)
+        if: steps.trusted.outcome == 'failure' && env.NPM_TOKEN != ''
         run: npm publish --access public
         env:
           NODE_AUTH_TOKEN: ${{ env.NPM_TOKEN }}
