@@ -249,7 +249,7 @@ A row that slides aside to act: one action each way, its colour and icon showing
 
 ### DewCheck
 
-The tick circle of a row. It reads `aria-checked` from the row around it, and swells when a finger is near it. Use inside `DewSwipeRow`, a `DewContent` row, or any row that `adopt` bends.
+The tick circle of a row. It reads `aria-checked` from the row around it, and swells when a finger is near it. Empty, it wears a clear ring (`--dew-check-ring` sets its colour; default: the ink at 45%). Use inside `DewSwipeRow`, a `DewContent` row, or any row that `adopt` bends.
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
