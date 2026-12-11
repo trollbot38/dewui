@@ -57,6 +57,17 @@ const read = (el) =>
 const name = (el) =>
   el.evaluate((n) => `${n.tagName.toLowerCase()}${n.className ? "." + String(n.className).split(" ").join(".") : ""} "${(n.getAttribute("aria-label") ?? n.textContent ?? "").trim().slice(0, 30)}"`);
 
+// A press can end as a tap and open a sheet, an alert or a menu over the page: close it before the next element.
+async function closePanels() {
+  for (let i = 0; i < 3 && (await page.locator(".dew-over[data-open], .dew-pop[data-open]").count()); i++) {
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(200);
+    const answer = page.locator(".dew-over[data-open] .dew-alert button").first();
+    if (await answer.count()) await answer.click();
+    await page.waitForTimeout(350);
+  }
+}
+
 async function auditView(hash) {
   await page.goto(url + hash, { waitUntil: "networkidle" });
   await page.waitForTimeout(400);
@@ -76,7 +87,10 @@ async function auditView(hash) {
     // Press a little off centre: a touch dead centre of a circle swells it evenly, which is harder to tell apart.
     const x = box.x + box.width * 0.35;
     const y = box.y + box.height * 0.6;
-    if (!(await el.evaluate((n, [px, py]) => { const top = document.elementFromPoint(px, py); return !!top && (n.contains(top) || top.contains(n) || !!top.closest(".dew-ctl, .dew-cnt, .dew-seg, .dew-switch, .dew-search, .dew-slide, .dew-slider, .plain")?.contains(n)); }, [x, y]))) continue;
+    if (!(await el.evaluate((n, [px, py]) => { const top = document.elementFromPoint(px, py); return !!top && (n.contains(top) || top.contains(n) || !!top.closest(".dew-ctl, .dew-cnt, .dew-seg, .dew-switch, .dew-search, .dew-slide, .dew-slider, .plain")?.contains(n)); }, [x, y]))) {
+      failures.push(`${label}: something covers it, so it could not be pressed`);
+      continue;
+    }
     const before = await read(el);
     await page.mouse.move(x, y);
     await page.mouse.down();
@@ -86,6 +100,7 @@ async function auditView(hash) {
     await page.mouse.move(1, 1, { steps: 2 });
     await page.mouse.up();
     await page.waitForTimeout(260);
+    await closePanels();
     pressed++;
     if (!during || during.outline === before.outline) failures.push(`${label}: its outline did not change while pressed`);
     // A part inside the element must bend when the finger is on it.
