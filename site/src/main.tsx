@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
-import "dewui/dew.css";
+import "@trollbot38/dewui/dew.css";
 import "./site.css";
 import { App } from "./App";
 

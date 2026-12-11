@@ -3,8 +3,8 @@
 Generated from `docs/components.json` by `npm run docs`. Edit the JSON, not this file.
 
 ```tsx
-import { DewRoot, DewButton } from "dewui";
-import "dewui/dew.css";
+import { DewRoot, DewButton } from "@trollbot38/dewui";
+import "@trollbot38/dewui/dew.css";
 ```
 
 ## Foundation

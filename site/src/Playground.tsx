@@ -49,7 +49,7 @@ import {
   DewTextArea,
   DewToast,
   DewTooltip,
-} from "dewui";
+} from "@trollbot38/dewui";
 
 import "./playground.css";
 

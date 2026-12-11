@@ -10,7 +10,7 @@
     "skipLibCheck": true,
     "isolatedModules": true,
     "resolveJsonModule": true,
-    "paths": { "dewui": ["./src/index.ts"] }
+    "paths": { "@trollbot38/dewui": ["./src/index.ts"] }
   },
   "include": ["src", "site/src"]
 }

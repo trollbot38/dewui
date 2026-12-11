@@ -26,8 +26,8 @@ jobs:
       - run: npm run check
       - run: npm pack
       # A copy with a fixed name, so "the latest release" has one address.
-      - run: cp dewui-*.tgz dewui.tgz
-      - run: gh release create "$GITHUB_REF_NAME" dewui-*.tgz dewui.tgz --title "$GITHUB_REF_NAME" --generate-notes
+      - run: cp *.tgz dewui.tgz
+      - run: gh release create "$GITHUB_REF_NAME" *.tgz --title "$GITHUB_REF_NAME" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Publish to npm
