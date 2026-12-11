@@ -88,6 +88,7 @@ Rules for app code:
 - **Everything sits inside one `DewRoot`.** It carries the tokens. A component outside it has no colours and no springs.
 - **Set the colour once, on `DewRoot`.** `accent` is the app's main colour. Never pick gradient colours; Dew works them out from the accent (`--dew-c1` to `--dew-c4`).
 - **Choose the kind by where the thing lives.** Something that floats over the page (a toolbar button, a tab bar, a search bar, a menu) is a control: `DewButton`, `DewSegmented`, `DewSearch`, `DewMenu`. Something that is part of the page (a tile, a list row, a tag, a form field) is content: `DewContent`, `DewCheckRow`, `DewChip`, `DewField`.
+- **A colour's meaning belongs to the app, not to Dew.** Dew knows the app's accent and a danger colour, nothing else. An app that wants its own colour for an action (green for archive, say) passes it in, such as a swipe action's `color`. Never add a named colour or tone to Dew for one app's meaning.
 - **One accent button per screen.** `tone="accent"` marks the action that matters.
 - **Icons are yours.** Pass any React icon as children; Dew sizes `svg` elements inside its components.
 - **Panels render in place.** `DewMenu`, `DewPopover`, `DewSheet`, `DewAlert` and `DewToast` are not portalled. Keep them inside `DewRoot`, and away from ancestors that clip (`overflow: hidden`) or have a `transform` or `filter`.
