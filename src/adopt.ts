@@ -1,12 +1,13 @@
-import { MEMBRANE, REACH, SWELL_PX } from "./glass";
+import { bendParts, MEMBRANE, REACH, SWELL_PX } from "./glass";
 import { bloom } from "./press";
 import { outline, PAD, settled, type Spring, stepSpring } from "./shape";
 
-/** What counts as something a user can tap. `data-dew="on"` adds an element, `data-dew="off"` leaves one (and all inside it) alone. */
+/** What counts as something a user can tap. `data-dew="on"` adds an element, `data-dew="off"` leaves one (and all inside it) alone, and `data-dew="group"` makes an element the one shape that bends for every button inside it. */
 const TOUCHABLE =
   'button, a[href], summary, [role="button"], [role="tab"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], [role="checkbox"], [role="radio"], [role="switch"], [data-dew="on"]';
-/** Dew's own components bend by themselves. */
-const OWN = ".dew-ctl, .dew-cnt, .dew-seg, .dew-switch, .dew-search, .dew-slide, .dew-slider, .dew-swipe";
+/** Dew's own components bend by themselves, and so does an element an app built on `useGlass` (class `dew-bend`). */
+const OWN =
+  ".dew-ctl, .dew-cnt, .dew-seg, .dew-switch, .dew-search, .dew-slide, .dew-slider, .dew-swipe, .dew-bend";
 /** Taller than this, an element is a tile: it bends, and shows no colour (PRINCIPLES.md). */
 const TILE_PX = 72;
 
@@ -14,6 +15,7 @@ type Live = {
   host: HTMLElement;
   body: HTMLElement;
   line: SVGPathElement | null;
+  bare: boolean;
   swell: Spring;
   reach: Spring;
   x: number;
@@ -52,28 +54,31 @@ export function adoptTouches(root: HTMLElement): () => void {
     const { host, body } = live;
     const cs = getComputedStyle(host);
     const h = host.offsetHeight;
+    // A fill that shows only while touched (a text button, an icon) has soft corners, whatever the element's own.
+    const soft = live.bare ? Math.min(12, h / 2) : 0;
+    const bump = {
+      x: live.x,
+      y: live.y,
+      amp: Math.min(SWELL_PX, h * 0.16) * live.swell.x,
+      reach: Math.max(26, Math.min(h, 64) * 0.8) * (1 + 0.3 * live.reach.x),
+    };
     const d = outline(
       host.offsetWidth,
       h,
       [
-        px(cs.borderTopLeftRadius),
-        px(cs.borderTopRightRadius),
-        px(cs.borderBottomRightRadius),
-        px(cs.borderBottomLeftRadius),
+        Math.max(soft, px(cs.borderTopLeftRadius)),
+        Math.max(soft, px(cs.borderTopRightRadius)),
+        Math.max(soft, px(cs.borderBottomRightRadius)),
+        Math.max(soft, px(cs.borderBottomLeftRadius)),
       ],
-      [
-        {
-          x: live.x,
-          y: live.y,
-          amp: Math.min(SWELL_PX, h * 0.16) * live.swell.x,
-          reach: Math.max(26, Math.min(h, 64) * 0.8) * (1 + 0.3 * live.reach.x),
-        },
-      ]
+      [bump]
     );
     body.style.clipPath = `path("${d}")`;
     body.style.setProperty("--dew-x", `${live.x + PAD}px`);
     body.style.setProperty("--dew-y", `${live.y + PAD}px`);
     live.line?.setAttribute("d", d);
+    // A tick circle or a knob inside the element swells when the finger is near it.
+    bendParts(host, live.x, live.y, bump);
   };
 
   const tick = (live: Live, now: number) => {
@@ -119,7 +124,8 @@ export function adoptTouches(root: HTMLElement): () => void {
       .map((w) => `${-(PAD + px(w))}px`)
       .join(" ");
     // An element with no fill of its own (a text button, a list row) gets one while it is touched.
-    if (clear(cs.backgroundColor) && cs.backgroundImage === "none") body.classList.add("dew-adopt-bare");
+    const bare = clear(cs.backgroundColor) && cs.backgroundImage === "none";
+    if (bare) body.classList.add("dew-adopt-bare");
     const tile = host.offsetHeight > TILE_PX;
     if (!tile) body.innerHTML = '<span class="dew-fx"><span class="dew-glow"></span></span>';
     let line: SVGPathElement | null = null;
@@ -139,6 +145,7 @@ export function adoptTouches(root: HTMLElement): () => void {
       host,
       body,
       line,
+      bare,
       swell: { x: 0, v: 0, to: 0 },
       reach: { x: 0, v: 0, to: 0 },
       x: 0,
@@ -160,8 +167,12 @@ export function adoptTouches(root: HTMLElement): () => void {
 
   const down = (e: PointerEvent) => {
     if (e.button !== 0 || !(e.target instanceof Element)) return;
-    const host = e.target.closest<HTMLElement>(TOUCHABLE);
-    if (!host || !root.contains(host) || host.closest(OWN) || host.closest('[data-dew="off"]')) return;
+    // Buttons that share one shape (`data-dew="group"`, such as a pill of toolbar buttons) bend as that one shape.
+    const host = e.target.closest<HTMLElement>('[data-dew="group"]') ?? e.target.closest<HTMLElement>(TOUCHABLE);
+    if (!host || !root.contains(host) || host.closest('[data-dew="off"]')) return;
+    // A touch on, or inside, something that bends by itself is that thing's own.
+    const own = e.target.closest(OWN);
+    if (own && (host.contains(own) || own.contains(host))) return;
     if (host.matches(":disabled, [aria-disabled='true']")) return;
     const live = lives.get(host) ?? make(host);
     if (!live) return;

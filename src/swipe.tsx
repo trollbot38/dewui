@@ -37,12 +37,15 @@ export function DewSwipeRow({
   leading,
   children,
   className,
+  onSlideStart,
   ...rest
 }: HTMLAttributes<HTMLDivElement> & {
   /** Runs when the row slides left. */
   trailing?: DewSwipeAction;
   /** Runs when the row slides right. */
   leading?: DewSwipeAction;
+  /** Called when a touch turns into a slide, for an app that also times a long press. */
+  onSlideStart?: () => void;
   children: ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
@@ -168,6 +171,7 @@ export function DewSwipeRow({
   }, []);
 
   const end = (e: ReactPointerEvent<HTMLDivElement>) => {
+    (e.type === "pointercancel" ? rest.onPointerCancel : rest.onPointerUp)?.(e);
     glass.handlers.onPointerUp(e);
     const s = live.current;
     const el = root.current;
@@ -217,6 +221,7 @@ export function DewSwipeRow({
         ref={glass.ref}
         className={`dew-cnt dew-row dew-check-row${className ? ` ${className}` : ""}`}
         onPointerDown={(e) => {
+          rest.onPointerDown?.(e);
           if (e.button !== 0) return;
           glass.handlers.onPointerDown(e);
           const s = live.current;
@@ -241,6 +246,7 @@ export function DewSwipeRow({
           };
         }}
         onPointerMove={(e) => {
+          rest.onPointerMove?.(e);
           glass.handlers.onPointerMove(e);
           const s = live.current;
           const d = s.drag;
@@ -254,6 +260,7 @@ export function DewSwipeRow({
             if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - d.fromY)) return;
             d.on = true;
             s.moved = true;
+            onSlideStart?.();
             e.currentTarget.setPointerCapture(e.pointerId);
             root.current?.setAttribute("data-dragging", "");
             wake();

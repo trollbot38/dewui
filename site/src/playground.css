@@ -276,3 +276,9 @@
 .plain-soft {
   background: var(--dew-track);
 }
+
+.plain-group {
+  display: inline-flex;
+  border-radius: 999px;
+  background: var(--dew-track);
+}

@@ -16,8 +16,8 @@ Wrap the app in `DewRoot`, import `@trollbot38/dewui/dew.css` once, and use the 
 ### foundation
 
 - `DewRoot`: The wrapper every Dew component must sit inside. It carries the tokens and sets the page's colours.
-- `useGlass`: The hook that makes an element of your own bend. Spread `handlers` and set `ref` on the element; give it a `.dew-glass` child for its body (or render `<DewGlass />` for full glass with blur and rim). Mark a touchable part inside it with class `dew-inner` (sized 14px larger all round, see AGENTS.md).
-- `adoptTouches`: What `adopt` on `DewRoot` runs: makes every button, link and tappable role under an element bend, without changing how it is built. Use it directly when `.dew` sits on `<body>` (an app with portals). While an element is touched it gets a body cut to the liquid outline, wearing the element's own background and border; at rest nothing is added. `data-dew="off"` leaves an element and all inside it alone, `data-dew="on"` adds one. Returns a function that stops it.
+- `useGlass`: The hook that makes an element of your own bend. Spread `handlers` and set `ref` on the element, and give it class `dew-bend` and a border radius; give it a `.dew-glass` child for its body (or render `<DewGlass />` for full glass with blur and rim). Mark a touchable part inside it with class `dew-inner` (sized 14px larger all round, see AGENTS.md).
+- `adoptTouches`: What `adopt` on `DewRoot` runs: makes every button, link and tappable role under an element bend, without changing how it is built. Use it directly when `.dew` sits on `<body>` (an app with portals). While an element is touched it gets a body cut to the liquid outline, wearing the element's own background and border; at rest nothing is added. `data-dew="off"` leaves an element and all inside it alone, `data-dew="on"` adds one, and `data-dew="group"` makes an element the one shape that bends for every button inside it. A `DewCheck` inside an adopted row swells when the finger is near it. Returns a function that stops it.
 
 ### control
 
@@ -34,7 +34,7 @@ Wrap the app in `DewRoot`, import `@trollbot38/dewui/dew.css` once, and use the 
 - `DewContent`: Anything on the page that can be tapped: a tile, a row, a tinted button, a chip. Flat at rest, it swells under the finger. Tiles show no gradient; rows, chips and flat buttons bloom.
 - `DewCheckRow`: A list row that is ticked off. A visible pill at rest; the circle fills with the accent and swells when a finger is near.
 - `DewSwipeRow`: A row that slides aside to act: one action each way, its colour and icon showing under the row. Past 100px (or a quick flick) letting go runs the action; short of it the row springs back. The row and the colour under it bend as one piece.
-- `DewCheck`: The tick circle of a row. It reads `aria-checked` from the row around it. Use inside `DewSwipeRow` or a `DewContent` row.
+- `DewCheck`: The tick circle of a row. It reads `aria-checked` from the row around it, and swells when a finger is near it. Use inside `DewSwipeRow`, a `DewContent` row, or any row that `adopt` bends.
 - `DewChip`: A small choice that stays chosen. Chosen, it is the accent, flat.
 - `DewField`: One line of text to type, with its label inside. It swells where touched; while typing, its outline and label are the accent.
 - `DewTextArea`: Several lines of text to type, with its label above.
@@ -102,8 +102,11 @@ An app built from its own buttons, or from another component library, does not n
 - `<DewRoot adopt>` bends every `button`, `a[href]` and tappable role inside it (`adoptTouches(element)` does the same for any element, such as `document.body` when the app uses portals; then put `class="dew"` and `data-theme` on that element yourself).
 - While an element is touched, Dew gives it a body cut to the liquid outline, wearing the element's own background and border. At rest nothing is added to the page.
 - `data-dew="off"` leaves an element and everything inside it alone. `data-dew="on"` adds an element that has no button role.
+- `data-dew="group"` on a container makes it the one shape that bends for every button inside it (a pill of toolbar buttons).
+- A panel from another library (a Radix or Headless UI menu) pours out of its button with the `dew-pour` animation: set `transform-origin` to the corner at the button, run `animation: dew-pour 720ms linear both` when it opens and `dew-pour-back` when it shuts.
+- An element of the app's own with a picture (a tile that is a link) bends through `useGlass`: give the element class `dew-bend` and a border radius, spread the hook's `ref` and `handlers` on it, and put the picture inside a child with class `dew-glass`, which is the body that swells. Text on top of it goes beside that child, not inside it.
 - An element with `overflow: hidden` round a picture keeps its edge still. Build a tile with `DewContent` and `cover`.
-- Parts inside an element (a switch's knob, a tick circle) do not bend this way. Use the Dew component: `DewSwitch`, `DewCheck`, `DewSegmented`, `DewSlider`.
+- Parts inside an element (a switch's knob, a tick circle) need the Dew component: `DewSwitch`, `DewSegmented`, `DewSlider`, and `DewCheck`, which also swells inside a row that `adopt` bends.
 - `theme="class"` on `DewRoot` follows a `dark` class on an element around it (Tailwind's way).
 
 Tokens an app may set on `DewRoot`: `--dew-accent`, `--dew-on-accent`, `--dew-danger`, `--dew-page`, `--dew-surface`, `--dew-ink`, `--dew-ink-2`.
@@ -239,7 +242,7 @@ The wrapper every Dew component must sit inside. It carries the tokens and sets 
 
 ### useGlass
 
-The hook that makes an element of your own bend. Spread `handlers` and set `ref` on the element; give it a `.dew-glass` child for its body (or render `<DewGlass />` for full glass with blur and rim). Mark a touchable part inside it with class `dew-inner` (sized 14px larger all round, see AGENTS.md).
+The hook that makes an element of your own bend. Spread `handlers` and set `ref` on the element, and give it class `dew-bend` and a border radius; give it a `.dew-glass` child for its body (or render `<DewGlass />` for full glass with blur and rim). Mark a touchable part inside it with class `dew-inner` (sized 14px larger all round, see AGENTS.md).
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
@@ -260,7 +263,7 @@ function Pill({ children }: { children: ReactNode }) {
 
 ### adoptTouches
 
-What `adopt` on `DewRoot` runs: makes every button, link and tappable role under an element bend, without changing how it is built. Use it directly when `.dew` sits on `<body>` (an app with portals). While an element is touched it gets a body cut to the liquid outline, wearing the element's own background and border; at rest nothing is added. `data-dew="off"` leaves an element and all inside it alone, `data-dew="on"` adds one. Returns a function that stops it.
+What `adopt` on `DewRoot` runs: makes every button, link and tappable role under an element bend, without changing how it is built. Use it directly when `.dew` sits on `<body>` (an app with portals). While an element is touched it gets a body cut to the liquid outline, wearing the element's own background and border; at rest nothing is added. `data-dew="off"` leaves an element and all inside it alone, `data-dew="on"` adds one, and `data-dew="group"` makes an element the one shape that bends for every button inside it. A `DewCheck` inside an adopted row swells when the finger is near it. Returns a function that stops it.
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
@@ -339,7 +342,8 @@ On or off. On is the accent, flat. The track and the knob swell together under t
 | --- | --- | --- | --- |
 | `checked` (required) | `boolean` |  | On or off. |
 | `onChange` (required) | `(checked: boolean) => void` |  | Called with the new state. |
-| `label` (required) | `string` |  | Accessible name. Show the visible label next to the switch yourself. |
+| `label` | `string` |  | Accessible name. Leave out when `aria-labelledby` points at visible text. |
+| `...rest` | `ButtonHTMLAttributes<HTMLButtonElement>` |  | `disabled`, `aria-labelledby`, `className` and so on. |
 
 ```tsx
 <DewSwitch label="Reminders" checked={on} onChange={setOn} />
@@ -437,6 +441,7 @@ A row that slides aside to act: one action each way, its colour and icon showing
 | --- | --- | --- | --- |
 | `trailing` | `DewSwipeAction` |  | Runs when the row slides left. `{ label, icon, onSelect, tone?: "danger" | "plain" }`. |
 | `leading` | `DewSwipeAction` |  | Runs when the row slides right. |
+| `onSlideStart` | `() => void` |  | Called when a touch turns into a slide, for an app that also times a long press on the row. |
 | `children` (required) | `ReactNode` |  | The row's content. Use `DewCheck` for a tick circle. |
 | `...rest` | `HTMLAttributes<HTMLDivElement>` |  | Spread on the row: `onClick` for a tap, `role`, `aria-checked`. |
 
@@ -455,9 +460,11 @@ A row that slides aside to act: one action each way, its colour and icon showing
 
 ### DewCheck
 
-The tick circle of a row. It reads `aria-checked` from the row around it. Use inside `DewSwipeRow` or a `DewContent` row.
+The tick circle of a row. It reads `aria-checked` from the row around it, and swells when a finger is near it. Use inside `DewSwipeRow`, a `DewContent` row, or any row that `adopt` bends.
 
-No props.
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `className` | `string` |  | Extra classes for the circle. |
 
 ```tsx
 <DewCheck />

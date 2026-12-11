@@ -215,6 +215,142 @@
   animation-duration: 1100ms;
 }
 
+/* ---------------------------------------------------------------- pour: a panel of the app's own */
+
+/* A panel that Dew does not draw (another library's menu or popover) can still pour out of its button like a drop:
+   its width and its height arrive on two springs that are out of step, the same two a Dew panel rides. Set
+   `transform-origin` to the corner at the button, and run `dew-pour` when it opens and `dew-pour-back` when it shuts. */
+@keyframes dew-pour {
+  0.00% {
+    scale: 0.3500 0.2000;
+    opacity: 0.00;
+  }
+  4.17% {
+    scale: 0.4358 0.2535;
+    opacity: 0.33;
+  }
+  8.33% {
+    scale: 0.6204 0.3851;
+    opacity: 0.67;
+  }
+  12.50% {
+    scale: 0.8162 0.5546;
+    opacity: 1.00;
+  }
+  16.67% {
+    scale: 0.9713 0.7292;
+    opacity: 1.00;
+  }
+  20.83% {
+    scale: 1.0659 0.8853;
+    opacity: 1.00;
+  }
+  25.00% {
+    scale: 1.1035 1.0089;
+    opacity: 1.00;
+  }
+  29.17% {
+    scale: 1.0998 1.0941;
+    opacity: 1.00;
+  }
+  33.33% {
+    scale: 1.0737 1.1417;
+    opacity: 1.00;
+  }
+  37.50% {
+    scale: 1.0411 1.1571;
+    opacity: 1.00;
+  }
+  41.67% {
+    scale: 1.0128 1.1480;
+    opacity: 1.00;
+  }
+  45.83% {
+    scale: 0.9937 1.1230;
+    opacity: 1.00;
+  }
+  50.00% {
+    scale: 0.9844 1.0900;
+    opacity: 1.00;
+  }
+  54.17% {
+    scale: 0.9829 1.0556;
+    opacity: 1.00;
+  }
+  58.33% {
+    scale: 0.9862 1.0245;
+    opacity: 1.00;
+  }
+  62.50% {
+    scale: 0.9914 0.9998;
+    opacity: 1.00;
+  }
+  66.67% {
+    scale: 0.9964 0.9825;
+    opacity: 1.00;
+  }
+  70.83% {
+    scale: 1.0001 0.9726;
+    opacity: 1.00;
+  }
+  75.00% {
+    scale: 1.0022 0.9692;
+    opacity: 1.00;
+  }
+  79.17% {
+    scale: 1.0028 0.9707;
+    opacity: 1.00;
+  }
+  83.33% {
+    scale: 1.0025 0.9754;
+    opacity: 1.00;
+  }
+  87.50% {
+    scale: 1.0017 0.9818;
+    opacity: 1.00;
+  }
+  91.67% {
+    scale: 1.0009 0.9886;
+    opacity: 1.00;
+  }
+  95.83% {
+    scale: 1.0002 0.9948;
+    opacity: 1.00;
+  }
+  100.00% {
+    scale: 1.0000 1.0000;
+    opacity: 1.00;
+  }
+}
+
+@keyframes dew-pour-back {
+  to {
+    scale: 0.6 0.4;
+    opacity: 0;
+  }
+}
+
+.dew-pour {
+  animation: dew-pour 720ms linear both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dew-pour {
+    animation: none;
+  }
+}
+
+/* An element of the app's own that bends through `useGlass`. Give it a radius; its `.dew-glass` child is its body. */
+.dew-bend {
+  position: relative;
+  isolation: isolate;
+}
+
+.dew-bend > .dew-glass {
+  background: none;
+  clip-path: inset(14px round var(--dew-r, 24px));
+}
+
 /* ---------------------------------------------------------------- adopted elements */
 
 /* A plain element that `adoptTouches` is bending. Its own fill and border step aside (the fill shows only through its
@@ -619,6 +755,11 @@
   background: none;
   cursor: pointer;
   touch-action: manipulation;
+}
+
+.dew-switch:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 /* The track is the switch's body: it swells where it is pressed, like any other control. */
