@@ -49,5 +49,20 @@
     "tsup": "^9.0.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.2"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/trollbot38/dewui.git"
+  },
+  "homepage": "https://trollbot38.github.io/dewui/",
+  "bugs": "https://github.com/trollbot38/dewui/issues",
+  "author": "Jeremy Shaw",
+  "keywords": [
+    "react",
+    "design-system",
+    "components",
+    "liquid",
+    "glass",
+    "ui"
+  ]
 }

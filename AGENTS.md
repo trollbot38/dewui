@@ -5,7 +5,7 @@ Dew is a design language where everything you touch bends like liquid. It ships 
 ## Use Dew in an app
 
 ```bash
-npm install https://github.com/trollbot38/dewui/releases/latest/download/dewui.tgz
+npm install dewui
 ```
 
 ```tsx
