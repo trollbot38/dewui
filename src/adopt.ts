@@ -1,6 +1,6 @@
 import { bendParts, MEMBRANE, REACH, SWELL_PX } from "./glass";
 import { bloom } from "./press";
-import { outline, PAD, settled, type Spring, stepSpring } from "./shape";
+import { outline, PAD, settled, type Spring, stepSpring, stillMotion } from "./shape";
 
 /** What counts as something a user can tap. `data-dew="on"` adds an element, `data-dew="off"` leaves one (and all inside it) alone, and `data-dew="group"` makes an element the one shape that bends for every button inside it. */
 const TOUCHABLE =
@@ -40,7 +40,7 @@ const clear = (colour: string) => colour === "transparent" || /,\s*0\)$|\/\s*0\)
  */
 export function adoptTouches(root: HTMLElement): () => void {
   const lives = new Map<HTMLElement, Live>();
-  const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = stillMotion;
 
   const drop = (live: Live) => {
     cancelAnimationFrame(live.frame);

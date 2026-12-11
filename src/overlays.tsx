@@ -5,7 +5,7 @@ import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "re
 import { DewContent } from "./content";
 import { DewButton, type DewButtonProps, Glass } from "./controls";
 import { useGlass } from "./glass";
-import { type Bump, type Spring, stepSpring } from "./shape";
+import { type Bump, type Spring, stepSpring, stillMotion } from "./shape";
 
 const TICK = (
   <svg
@@ -69,7 +69,7 @@ function useDrop(open: boolean, align: "start" | "end", side: "bottom" | "top") 
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (!open || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (!open || stillMotion()) {
       el.style.scale = "";
       extra.current = [];
       draw();
