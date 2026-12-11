@@ -9,8 +9,10 @@ Dew is a design language and a React component library. Press a button and only 
 ## Install
 
 ```bash
-npm install dewui
+npm install https://github.com/trollbot38/dewui/releases/latest/download/dewui.tgz
 ```
+
+The package is attached to each [release](https://github.com/trollbot38/dewui/releases). It installs under the name `dewui`.
 
 ```tsx
 import { DewRoot, DewButton } from "dewui";

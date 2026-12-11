@@ -1,0 +1,35 @@
+name: Release
+
+# Push a tag like v0.1.0 to cut a release: the built package is attached to a GitHub release, and published to npm
+# when the repo has an NPM_TOKEN secret.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run check
+      - run: npm pack
+      # A copy with a fixed name, so "the latest release" has one address.
+      - run: cp dewui-*.tgz dewui.tgz
+      - run: gh release create "$GITHUB_REF_NAME" dewui-*.tgz dewui.tgz --title "$GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Publish to npm
+        if: env.NODE_AUTH_TOKEN != ''
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
