@@ -1,6 +1,13 @@
 import { bendParts, MEMBRANE, REACH, SWELL_PX } from "./glass";
-import { bloom } from "./press";
-import { outline, PAD, settled, type Spring, stepSpring, stillMotion } from "./shape";
+import { bloom, SLOP_PX, TOUCH_WAIT_MS } from "./press";
+import {
+  outline,
+  PAD,
+  settled,
+  type Spring,
+  stepSpring,
+  stillMotion,
+} from "./shape";
 
 /** What counts as something a user can tap. `data-dew="on"` adds an element, `data-dew="off"` leaves one (and all inside it) alone, and `data-dew="group"` makes an element the one shape that bends for every button inside it. */
 const TOUCHABLE =
@@ -27,7 +34,8 @@ type Live = {
 };
 
 const px = (v: string) => parseFloat(v) || 0;
-const clear = (colour: string) => colour === "transparent" || /,\s*0\)$|\/\s*0\)$/.test(colour);
+const clear = (colour: string) =>
+  colour === "transparent" || /,\s*0\)$|\/\s*0\)$/.test(colour);
 
 /**
  * Makes every button, link and tappable role under `root` bend under a finger, without changing how it is built: for
@@ -71,7 +79,7 @@ export function adoptTouches(root: HTMLElement): () => void {
         Math.max(soft, px(cs.borderBottomRightRadius)),
         Math.max(soft, px(cs.borderBottomLeftRadius)),
       ],
-      [bump]
+      [bump],
     );
     body.style.clipPath = `path("${d}")`;
     body.style.setProperty("--dew-x", `${live.x + PAD}px`);
@@ -91,7 +99,12 @@ export function adoptTouches(root: HTMLElement): () => void {
     if (live.body.parentNode !== live.host) live.host.appendChild(live.body);
     draw(live);
     // Done once the outline is flat again and the last colour has faded.
-    if (live.pointer === null && settled(live.swell) && settled(live.reach) && !live.body.querySelector(".dew-bloom"))
+    if (
+      live.pointer === null &&
+      settled(live.swell) &&
+      settled(live.reach) &&
+      !live.body.querySelector(".dew-bloom")
+    )
       return drop(live);
     live.frame = requestAnimationFrame((t) => tick(live, t));
   };
@@ -103,7 +116,11 @@ export function adoptTouches(root: HTMLElement): () => void {
     const set = (prop: string, value: string) => {
       const was = host.style.getPropertyValue(prop);
       host.style.setProperty(prop, value);
-      undo.push(() => (was ? host.style.setProperty(prop, was) : host.style.removeProperty(prop)));
+      undo.push(() =>
+        was
+          ? host.style.setProperty(prop, was)
+          : host.style.removeProperty(prop),
+      );
     };
     if (cs.position === "static") set("position", "relative");
     set("isolation", "isolate");
@@ -120,14 +137,21 @@ export function adoptTouches(root: HTMLElement): () => void {
     body.className = "dew-adopt";
     body.setAttribute("aria-hidden", "true");
     // A positioned child is placed from the padding box; the outline is drawn from the border box.
-    body.style.inset = [cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth]
+    body.style.inset = [
+      cs.borderTopWidth,
+      cs.borderRightWidth,
+      cs.borderBottomWidth,
+      cs.borderLeftWidth,
+    ]
       .map((w) => `${-(PAD + px(w))}px`)
       .join(" ");
     // An element with no fill of its own (a text button, a list row) gets one while it is touched.
     const bare = clear(cs.backgroundColor) && cs.backgroundImage === "none";
     if (bare) body.classList.add("dew-adopt-bare");
     const tile = host.offsetHeight > TILE_PX;
-    if (!tile) body.innerHTML = '<span class="dew-fx"><span class="dew-glow"></span></span>';
+    if (!tile)
+      body.innerHTML =
+        '<span class="dew-fx"><span class="dew-glow"></span></span>';
     let line: SVGPathElement | null = null;
     const bw = px(cs.borderTopWidth);
     if (bw > 0 && cs.borderTopStyle !== "none" && !clear(cs.borderTopColor)) {
@@ -159,25 +183,24 @@ export function adoptTouches(root: HTMLElement): () => void {
     return live;
   };
 
-  const place = (live: Live, e: PointerEvent) => {
+  type At = { clientX: number; clientY: number };
+  const place = (live: Live, e: At) => {
     const r = live.host.getBoundingClientRect();
     live.x = Math.min(live.host.offsetWidth, Math.max(0, e.clientX - r.left));
     live.y = Math.min(live.host.offsetHeight, Math.max(0, e.clientY - r.top));
   };
 
-  const down = (e: PointerEvent) => {
-    if (e.button !== 0 || !(e.target instanceof Element)) return;
-    // Buttons that share one shape (`data-dew="group"`, such as a pill of toolbar buttons) bend as that one shape.
-    const host = e.target.closest<HTMLElement>('[data-dew="group"]') ?? e.target.closest<HTMLElement>(TOUCHABLE);
-    if (!host || !root.contains(host) || host.closest('[data-dew="off"]')) return;
-    // A touch on, or inside, something that bends by itself is that thing's own.
-    const own = e.target.closest(OWN);
-    if (own && (host.contains(own) || own.contains(host))) return;
-    if (host.matches(":disabled, [aria-disabled='true']")) return;
+  // A finger's press waits to see whether the finger scrolls (TOUCH_WAIT_MS), by pointer.
+  const waiting = new Map<
+    number,
+    { host: HTMLElement; at: At; timer: number }
+  >();
+
+  const press = (host: HTMLElement, id: number, at: At) => {
     const live = lives.get(host) ?? make(host);
     if (!live) return;
-    live.pointer = e.pointerId;
-    place(live, e);
+    live.pointer = id;
+    place(live, at);
     if (!still()) {
       live.swell.to = 1;
       live.reach.to = 1;
@@ -185,15 +208,60 @@ export function adoptTouches(root: HTMLElement): () => void {
     // The element's own fill and border step aside for the body's, which can bend.
     host.setAttribute("data-dew-live", "down");
     draw(live);
-    bloom(live.body.querySelector(".dew-fx"), host, { x: live.x + PAD, y: live.y + PAD });
-    if (!live.frame || live.last === 0) live.frame = requestAnimationFrame((t) => tick(live, t));
+    bloom(live.body.querySelector(".dew-fx"), host, {
+      x: live.x + PAD,
+      y: live.y + PAD,
+    });
+    if (!live.frame || live.last === 0)
+      live.frame = requestAnimationFrame((t) => tick(live, t));
+  };
+
+  const forget = (id: number) => {
+    const w = waiting.get(id);
+    if (w) clearTimeout(w.timer);
+    waiting.delete(id);
+    return w;
+  };
+
+  const down = (e: PointerEvent) => {
+    if (e.button !== 0 || !(e.target instanceof Element)) return;
+    // Buttons that share one shape (`data-dew="group"`, such as a pill of toolbar buttons) bend as that one shape.
+    const host =
+      e.target.closest<HTMLElement>('[data-dew="group"]') ??
+      e.target.closest<HTMLElement>(TOUCHABLE);
+    if (!host || !root.contains(host) || host.closest('[data-dew="off"]'))
+      return;
+    // A touch on, or inside, something that bends by itself is that thing's own.
+    const own = e.target.closest(OWN);
+    if (own && (host.contains(own) || own.contains(host))) return;
+    if (host.matches(":disabled, [aria-disabled='true']")) return;
+    const id = e.pointerId;
+    const at = { clientX: e.clientX, clientY: e.clientY };
+    forget(id);
+    if (e.pointerType !== "touch") return press(host, id, at);
+    const timer = window.setTimeout(() => {
+      const w = forget(id);
+      if (w) press(w.host, id, w.at);
+    }, TOUCH_WAIT_MS);
+    waiting.set(id, { host, at, timer });
   };
 
   const move = (e: PointerEvent) => {
-    for (const live of lives.values()) if (live.pointer === e.pointerId) place(live, e);
+    const w = waiting.get(e.pointerId);
+    // A finger that moves before its press shows is scrolling: nothing lights.
+    if (
+      w &&
+      Math.hypot(e.clientX - w.at.clientX, e.clientY - w.at.clientY) > SLOP_PX
+    )
+      forget(e.pointerId);
+    for (const live of lives.values())
+      if (live.pointer === e.pointerId) place(live, e);
   };
 
   const up = (e: PointerEvent) => {
+    const w = forget(e.pointerId);
+    // A quick tap shows its press now, then lets go.
+    if (w && e.type === "pointerup") press(w.host, e.pointerId, e);
     for (const live of lives.values()) {
       if (live.pointer !== e.pointerId) continue;
       live.pointer = null;
@@ -212,6 +280,7 @@ export function adoptTouches(root: HTMLElement): () => void {
     removeEventListener("pointermove", move);
     removeEventListener("pointerup", up);
     removeEventListener("pointercancel", up);
+    for (const id of [...waiting.keys()]) forget(id);
     for (const live of [...lives.values()]) drop(live);
   };
 }

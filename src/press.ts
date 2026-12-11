@@ -1,4 +1,10 @@
-
+/**
+ * A finger's press shows only after this wait, as on an iPhone: a finger that starts a scroll in that time lights
+ * nothing. A tap that lifts sooner shows its press at once.
+ */
+export const TOUCH_WAIT_MS = 120;
+/** A finger that moves further than this before the wait ends is scrolling, not pressing. */
+export const SLOP_PX = 10;
 
 /** A touch point inside an element, in CSS px from its top-left corner. */
 type Point = { x: number; y: number };
