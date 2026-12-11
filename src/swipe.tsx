@@ -15,8 +15,8 @@ export type DewSwipeAction = {
   label: string;
   icon: ReactNode;
   onSelect: () => void;
-  /** `danger` removes something; `plain` is a quiet action. The default wears the app's colour. */
-  tone?: "danger" | "plain";
+  /** `danger` removes something; `success` finishes or puts away something; `plain` is a quiet action. The default wears the app's colour. */
+  tone?: "danger" | "success" | "plain";
 };
 
 /** Slide this far and let go, and the action runs, in px. */

@@ -321,7 +321,7 @@
         {
           "name": "trailing",
           "type": "DewSwipeAction",
-          "description": "Runs when the row slides left. `{ label, icon, onSelect, tone?: \"danger\" | \"plain\" }`."
+          "description": "Runs when the row slides left. `{ label, icon, onSelect, tone?: \"danger\" | \"success\" | \"plain\" }`."
         },
         {
           "name": "leading",

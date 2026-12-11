@@ -228,7 +228,7 @@ A row that slides aside to act: one action each way, its colour and icon showing
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `trailing` | `DewSwipeAction` |  | Runs when the row slides left. `{ label, icon, onSelect, tone?: "danger" | "plain" }`. |
+| `trailing` | `DewSwipeAction` |  | Runs when the row slides left. `{ label, icon, onSelect, tone?: "danger" | "success" | "plain" }`. |
 | `leading` | `DewSwipeAction` |  | Runs when the row slides right. |
 | `onSlideStart` | `() => void` |  | Called when a touch turns into a slide, for an app that also times a long press on the row. |
 | `children` (required) | `ReactNode` |  | The row's content. Use `DewCheck` for a tick circle. |
