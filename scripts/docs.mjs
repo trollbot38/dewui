@@ -10,7 +10,7 @@ const check = process.argv.includes("--check");
 const problems = [];
 
 // The registry and the code must name the same things.
-const exported = [...read("src/index.ts").matchAll(/\b(?:as )?(Dew[A-Z]\w+|useGlass)\b/g)]
+const exported = [...read("src/index.ts").matchAll(/\b(?:as )?(Dew[A-Z]\w+|useGlass|adoptTouches)\b/g)]
   .map((m) => m[1])
   .filter((n) => !/(Props|Option|Item|Action)$/.test(n) && n !== "DewGlass");
 const described = reg.components.map((c) => c.name);

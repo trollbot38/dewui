@@ -85,7 +85,9 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.dew[data-theme="dark"] {
+.dew[data-theme="dark"],
+.dark .dew[data-theme="class"],
+.dew.dark[data-theme="class"] {
   --dew-page: #000;
   --dew-surface: #1c1c1e;
   --dew-ink: #f5f5f7;
@@ -211,6 +213,62 @@
 
 .dew-cnt > .dew-fx > .dew-bloom {
   animation-duration: 1100ms;
+}
+
+/* ---------------------------------------------------------------- adopted elements */
+
+/* A plain element that `adoptTouches` is bending. Its own fill and border step aside (the fill shows only through its
+   text, which covers it) for a body that wears the same fill and can swell past the element's box. */
+[data-dew-live] {
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  border-color: transparent !important;
+}
+
+.dew-adopt {
+  position: absolute;
+  z-index: -1;
+  background-color: inherit;
+  background-image: inherit;
+  pointer-events: none;
+}
+
+.dew-adopt-bare {
+  background: transparent;
+  transition: background-color 250ms ease-out;
+}
+
+[data-dew-live="down"] > .dew-adopt-bare {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  transition-duration: 80ms;
+}
+
+.dew-adopt > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.dew-adopt > .dew-fx {
+  border-radius: 0;
+}
+
+.dew-adopt > .dew-fx > .dew-glow {
+  width: 220px;
+  height: 220px;
+  margin: -110px;
+  background: radial-gradient(closest-side, var(--dew-c2) 0%, var(--dew-c1) 50%, transparent 100%);
+}
+
+.dew-adopt > .dew-fx > .dew-glow::after {
+  content: none;
+}
+
+[data-dew-live="down"] > .dew-adopt > .dew-fx > .dew-glow {
+  opacity: 0.18;
+  scale: 1;
 }
 
 /* ---------------------------------------------------------------- control: glass */

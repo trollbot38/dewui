@@ -19,7 +19,8 @@ The wrapper every Dew component must sit inside. It carries the tokens and sets 
 | --- | --- | --- | --- |
 | `accent` | `string` | `"#e5484d"` | The app's main colour, any CSS colour. Every gradient is worked out from it. |
 | `onAccent` | `string` | `"#fff"` | Colour of text and icons on top of the accent. |
-| `theme` | `"light" \| "dark" \| "auto"` | `"auto"` | `auto` follows the system. |
+| `theme` | `"light" \| "dark" \| "auto" \| "class"` | `"auto"` | `auto` follows the system. `class` is dark when an element around it has the class `dark` (Tailwind's way). |
+| `adopt` | `boolean` | `false` | Also bend every plain button, link and tappable role inside it. For an app that is not built from Dew components. |
 | `...rest` | `HTMLAttributes<HTMLDivElement>` |  | Spread on the wrapper div. |
 
 ```tsx
@@ -47,6 +48,18 @@ function Pill({ children }: { children: ReactNode }) {
     </button>
   );
 }
+```
+
+### adoptTouches
+
+What `adopt` on `DewRoot` runs: makes every button, link and tappable role under an element bend, without changing how it is built. Use it directly when `.dew` sits on `<body>` (an app with portals). While an element is touched it gets a body cut to the liquid outline, wearing the element's own background and border; at rest nothing is added. `data-dew="off"` leaves an element and all inside it alone, `data-dew="on"` adds one. Returns a function that stops it.
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `root` (required) | `HTMLElement` |  | The element to listen under. It must be, or sit inside, an element with class `dew`. |
+
+```tsx
+useEffect(() => adoptTouches(document.body), []);
 ```
 
 ## Control

@@ -94,7 +94,7 @@ export function Playground({ nav }: { nav?: ReactNode }) {
     list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
 
   return (
-    <DewRoot className="lab" theme={theme} accent={ACCENTS[accent]}>
+    <DewRoot adopt className="lab" theme={theme} accent={ACCENTS[accent]}>
       <div className="lab-air" aria-hidden>
         <i />
         <i />
@@ -429,6 +429,27 @@ export function Playground({ nav }: { nav?: ReactNode }) {
           >
             Salt the water well. Keep a cup of it for the sauce.
           </DewAccordion>
+        </div>
+
+        <h2>Your own elements</h2>
+        <p className="lab-note">
+          These are plain HTML buttons and a link with their own styles, not Dew components. <code>adopt</code> on{" "}
+          <code>DewRoot</code> makes everything tappable inside it bend, so an app that already exists gets the
+          liquid touch without a rewrite.
+        </p>
+        <div className="lab-line" style={{ marginTop: 14 }}>
+          <button type="button" className="plain plain-solid">
+            Solid
+          </button>
+          <button type="button" className="plain plain-line">
+            Outlined
+          </button>
+          <button type="button" className="plain plain-text">
+            Text only
+          </button>
+          <a className="plain plain-soft" href="#/docs">
+            A link
+          </a>
         </div>
 
         <h2>The rules</h2>

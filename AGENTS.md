@@ -33,6 +33,17 @@ Rules for app code:
 - **Server rendering:** the package is client code (`"use client"` is in the bundle). Import it from server components freely.
 - **No wrapper styles needed.** Do not restyle `dew-*` classes from the app. To change a look, change a token on `DewRoot` (`style={{ "--dew-surface": "#fff" }}`).
 
+### An app that already exists
+
+An app built from its own buttons, or from another component library, does not need a rewrite to get the liquid touch:
+
+- `<DewRoot adopt>` bends every `button`, `a[href]` and tappable role inside it (`adoptTouches(element)` does the same for any element, such as `document.body` when the app uses portals; then put `class="dew"` and `data-theme` on that element yourself).
+- While an element is touched, Dew gives it a body cut to the liquid outline, wearing the element's own background and border. At rest nothing is added to the page.
+- `data-dew="off"` leaves an element and everything inside it alone. `data-dew="on"` adds an element that has no button role.
+- An element with `overflow: hidden` round a picture keeps its edge still. Build a tile with `DewContent` and `cover`.
+- Parts inside an element (a switch's knob, a tick circle) do not bend this way. Use the Dew component: `DewSwitch`, `DewCheck`, `DewSegmented`, `DewSlider`.
+- `theme="class"` on `DewRoot` follows a `dark` class on an element around it (Tailwind's way).
+
 Tokens an app may set on `DewRoot`: `--dew-accent`, `--dew-on-accent`, `--dew-danger`, `--dew-page`, `--dew-surface`, `--dew-ink`, `--dew-ink-2`.
 
 ## Work on Dew itself
@@ -48,6 +59,7 @@ npm run check      # everything CI runs: types, docs, build, site, bend audit
 | `src/dew.css` | Every style and token. Classes start with `dew-`, tokens with `--dew-`. |
 | `src/shape.ts` | The maths: `outline()` draws a rounded box whose edge swells near a point; `stepSpring()` advances a spring. |
 | `src/glass.ts` | `useGlass`: the hook that makes an element bend under a finger. |
+| `src/adopt.ts` | `adoptTouches`: bends plain elements that are not Dew components. |
 | `src/controls.tsx`, `content.tsx`, `fields.tsx`, `overlays.tsx`, `swipe.tsx`, `more.tsx`, `root.tsx` | The components. |
 | `src/index.ts` | The public API. |
 | `docs/components.json` | The one place a component is described. `npm run docs` writes `docs/components.md`, `llms.txt` and `llms-full.txt` from it. |

@@ -17,6 +17,7 @@ Wrap the app in `DewRoot`, import `dewui/dew.css` once, and use the components b
 
 - `DewRoot`: The wrapper every Dew component must sit inside. It carries the tokens and sets the page's colours.
 - `useGlass`: The hook that makes an element of your own bend. Spread `handlers` and set `ref` on the element; give it a `.dew-glass` child for its body (or render `<DewGlass />` for full glass with blur and rim). Mark a touchable part inside it with class `dew-inner` (sized 14px larger all round, see AGENTS.md).
+- `adoptTouches`: What `adopt` on `DewRoot` runs: makes every button, link and tappable role under an element bend, without changing how it is built. Use it directly when `.dew` sits on `<body>` (an app with portals). While an element is touched it gets a body cut to the liquid outline, wearing the element's own background and border; at rest nothing is added. `data-dew="off"` leaves an element and all inside it alone, `data-dew="on"` adds one. Returns a function that stops it.
 
 ### control
 
