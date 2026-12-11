@@ -1,4 +1,4 @@
-import { DewBadge, DewContent, DewRoot } from "dewui";
+import { DewBadge, DewContent, DewRoot } from "@trollbot38/dewui";
 import { type ReactNode, useState } from "react";
 
 import registry from "../../docs/components.json";
@@ -81,9 +81,9 @@ export function Docs({ nav }: { nav: ReactNode }) {
         </p>
 
         <h2>Start</h2>
-        <Code>npm install dewui</Code>
-        <Code>{`import { DewRoot, DewButton } from "dewui";
-import "dewui/dew.css";
+        <Code>npm install @trollbot38/dewui</Code>
+        <Code>{`import { DewRoot, DewButton } from "@trollbot38/dewui";
+import "@trollbot38/dewui/dew.css";
 
 export function App() {
   return (

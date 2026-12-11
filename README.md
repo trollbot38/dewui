@@ -9,12 +9,12 @@ Dew is a design language and a React component library. Press a button and only 
 ## Install
 
 ```bash
-npm install dewui
+npm install @trollbot38/dewui
 ```
 
 ```tsx
-import { DewRoot, DewButton } from "dewui";
-import "dewui/dew.css";
+import { DewRoot, DewButton } from "@trollbot38/dewui";
+import "@trollbot38/dewui/dew.css";
 
 export function App() {
   return (
@@ -53,7 +53,7 @@ The repo is written to be read by an AI coding agent first.
 
 - [AGENTS.md](AGENTS.md): how to use Dew in an app, how to add a component, and how to prove it bends.
 - [llms.txt](llms.txt) and [llms-full.txt](llms-full.txt): the map, and everything in one file.
-- [docs/components.json](docs/components.json): every component and prop, for programs. It is also exported as `dewui/components.json`.
+- [docs/components.json](docs/components.json): every component and prop, for programs. It is also exported as `@trollbot38/dewui/components.json`.
 - `npm run check`: types, docs in step with the code, both builds, and the **bend audit**, which presses every touchable element in a headless browser and fails if one does not bend.
 
 ## How it works

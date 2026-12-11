@@ -1,4 +1,4 @@
-import { DewSegmented } from "dewui";
+import { DewSegmented } from "@trollbot38/dewui";
 import { useEffect, useState } from "react";
 
 import { Docs } from "./Docs";

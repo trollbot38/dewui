@@ -48,9 +48,9 @@ const componentsMd = [
 const llms = [
   "# Dew",
   "",
-  "> A design language where everything you touch bends like liquid. React components and one stylesheet (`dewui`). At rest, colour is the app's one main colour; a gradient worked out from that colour shows only during touch or motion.",
+  "> A design language where everything you touch bends like liquid. React components and one stylesheet (`@trollbot38/dewui`). At rest, colour is the app's one main colour; a gradient worked out from that colour shows only during touch or motion.",
   "",
-  "Wrap the app in `DewRoot`, import `dewui/dew.css` once, and use the components below. Read AGENTS.md before writing a new component: every part that can be touched must bend.",
+  "Wrap the app in `DewRoot`, import `@trollbot38/dewui/dew.css` once, and use the components below. Read AGENTS.md before writing a new component: every part that can be touched must bend.",
   "",
   "## Docs",
   "",

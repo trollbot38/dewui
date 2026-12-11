@@ -1,8 +1,8 @@
 # Dew
 
-> A design language where everything you touch bends like liquid. React components and one stylesheet (`dewui`). At rest, colour is the app's one main colour; a gradient worked out from that colour shows only during touch or motion.
+> A design language where everything you touch bends like liquid. React components and one stylesheet (`@trollbot38/dewui`). At rest, colour is the app's one main colour; a gradient worked out from that colour shows only during touch or motion.
 
-Wrap the app in `DewRoot`, import `dewui/dew.css` once, and use the components below. Read AGENTS.md before writing a new component: every part that can be touched must bend.
+Wrap the app in `DewRoot`, import `@trollbot38/dewui/dew.css` once, and use the components below. Read AGENTS.md before writing a new component: every part that can be touched must bend.
 
 ## Docs
 
@@ -62,17 +62,17 @@ Wrap the app in `DewRoot`, import `dewui/dew.css` once, and use the components b
 
 # Dew: guide for agents
 
-Dew is a design language where everything you touch bends like liquid. It ships as one React package, `dewui`, and one stylesheet. This file is the whole guide: how to use Dew in an app, how to change Dew itself, and how to prove a change is right. The rules it enforces are in [PRINCIPLES.md](PRINCIPLES.md); every component is listed with its props in [docs/components.md](docs/components.md) and, for programs, [docs/components.json](docs/components.json).
+Dew is a design language where everything you touch bends like liquid. It ships as one React package, `@trollbot38/dewui`, and one stylesheet. This file is the whole guide: how to use Dew in an app, how to change Dew itself, and how to prove a change is right. The rules it enforces are in [PRINCIPLES.md](PRINCIPLES.md); every component is listed with its props in [docs/components.md](docs/components.md) and, for programs, [docs/components.json](docs/components.json).
 
 ## Use Dew in an app
 
 ```bash
-npm install dewui
+npm install @trollbot38/dewui
 ```
 
 ```tsx
-import { DewRoot, DewButton } from "dewui";
-import "dewui/dew.css"; // once, anywhere
+import { DewRoot, DewButton } from "@trollbot38/dewui";
+import "@trollbot38/dewui/dew.css"; // once, anywhere
 
 export function App() {
   return (
@@ -211,8 +211,8 @@ Dew mixes two ideas: glass with a little depth that sits still, and gradient col
 Generated from `docs/components.json` by `npm run docs`. Edit the JSON, not this file.
 
 ```tsx
-import { DewRoot, DewButton } from "dewui";
-import "dewui/dew.css";
+import { DewRoot, DewButton } from "@trollbot38/dewui";
+import "@trollbot38/dewui/dew.css";
 ```
 
 ## Foundation

@@ -1,16 +1,16 @@
 # Dew: guide for agents
 
-Dew is a design language where everything you touch bends like liquid. It ships as one React package, `dewui`, and one stylesheet. This file is the whole guide: how to use Dew in an app, how to change Dew itself, and how to prove a change is right. The rules it enforces are in [PRINCIPLES.md](PRINCIPLES.md); every component is listed with its props in [docs/components.md](docs/components.md) and, for programs, [docs/components.json](docs/components.json).
+Dew is a design language where everything you touch bends like liquid. It ships as one React package, `@trollbot38/dewui`, and one stylesheet. This file is the whole guide: how to use Dew in an app, how to change Dew itself, and how to prove a change is right. The rules it enforces are in [PRINCIPLES.md](PRINCIPLES.md); every component is listed with its props in [docs/components.md](docs/components.md) and, for programs, [docs/components.json](docs/components.json).
 
 ## Use Dew in an app
 
 ```bash
-npm install dewui
+npm install @trollbot38/dewui
 ```
 
 ```tsx
-import { DewRoot, DewButton } from "dewui";
-import "dewui/dew.css"; // once, anywhere
+import { DewRoot, DewButton } from "@trollbot38/dewui";
+import "@trollbot38/dewui/dew.css"; // once, anywhere
 
 export function App() {
   return (

@@ -1,6 +1,6 @@
 {
-  "package": "dewui",
-  "import": "import { DewRoot, DewButton } from \"dewui\";\nimport \"dewui/dew.css\";",
+  "package": "@trollbot38/dewui",
+  "import": "import { DewRoot, DewButton } from \"@trollbot38/dewui\";\nimport \"@trollbot38/dewui/dew.css\";",
   "kinds": {
     "foundation": "What every app needs first.",
     "control": "Glass that floats over the page: translucent, a thin rim of light, a soft shadow.",
