@@ -81,7 +81,7 @@ export function Docs({ nav }: { nav: ReactNode }) {
         </p>
 
         <h2>Start</h2>
-        <Code>npm install https://github.com/trollbot38/dewui/releases/latest/download/dewui.tgz</Code>
+        <Code>npm install dewui</Code>
         <Code>{`import { DewRoot, DewButton } from "dewui";
 import "dewui/dew.css";
 
