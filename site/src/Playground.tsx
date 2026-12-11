@@ -389,6 +389,7 @@ export function Playground({ nav }: { nav?: ReactNode }) {
         <div className="lab-stack">
           <DewField label="Name" value={name} onChange={(e) => setName(e.target.value)} />
           <DewField label="Servings" inputMode="numeric" defaultValue="4" />
+          <DewField aria-label="Email" type="email" placeholder="Email" />
           <DewTextArea label="Notes" value={notes} onChange={(e) => setNotes(e.target.value)} />
         </div>
 

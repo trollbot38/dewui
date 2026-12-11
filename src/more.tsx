@@ -1,6 +1,6 @@
 
 
-import { type ReactNode, type TextareaHTMLAttributes, useState } from "react";
+import { type ReactNode, type Ref, type TextareaHTMLAttributes, useState } from "react";
 
 import { DewContent } from "./content";
 import { useGlass } from "./glass";
@@ -18,18 +18,19 @@ const ARROW = (
   </svg>
 );
 
-/** Several lines of text to type. It bends where it is touched, like a field. */
+/** Several lines of text to type. It bends where it is touched, like a field. With no `label` it is bare, as `DewField` is. */
 export function DewTextArea({
   label,
   className,
+  ref,
   ...rest
-}: TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string }) {
+}: TextareaHTMLAttributes<HTMLTextAreaElement> & { label?: string; ref?: Ref<HTMLTextAreaElement> }) {
   const glass = useGlass<HTMLLabelElement>();
   return (
     <label
       ref={glass.ref}
       {...glass.handlers}
-      className={`dew-cnt dew-field dew-area${className ? ` ${className}` : ""}`}
+      className={`dew-cnt dew-field dew-area${label ? "" : " dew-bare"}${className ? ` ${className}` : ""}`}
     >
       <span className="dew-glass" aria-hidden>
         <span className="dew-fx">
@@ -39,8 +40,8 @@ export function DewTextArea({
       <svg className="dew-rim" aria-hidden>
         <path />
       </svg>
-      <span className="dew-field-label">{label}</span>
-      <textarea rows={3} {...rest} className="dew-input" />
+      {label ? <span className="dew-field-label">{label}</span> : null}
+      <textarea rows={3} {...rest} ref={ref} className="dew-input" />
     </label>
   );
 }

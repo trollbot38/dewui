@@ -279,7 +279,9 @@ One line of text to type, with its label inside. It swells where touched; while 
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `label` (required) | `string` |  | Shown at the start of the field. |
+| `label` | `string` |  | Shown at the start of the field. Leave it out for a bare field that the app names itself (its own label, or `aria-label`). |
+| `ref` | `Ref<HTMLInputElement>` |  | The text box itself, to focus or measure it. |
+| `className` | `string` |  | Added to the field, the part that bends. |
 | `...rest` | `InputHTMLAttributes<HTMLInputElement>` |  | `value`, `onChange`, `type`, `inputMode` and so on. |
 
 ```tsx
@@ -292,7 +294,9 @@ Several lines of text to type, with its label above.
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `label` (required) | `string` |  | Shown above the text. |
+| `label` | `string` |  | Shown above the text. Leave it out for a bare field that the app names itself (its own label, or `aria-label`). |
+| `ref` | `Ref<HTMLTextAreaElement>` |  | The text box itself, to focus or measure it. |
+| `className` | `string` |  | Added to the field, the part that bends. |
 | `...rest` | `TextareaHTMLAttributes<HTMLTextAreaElement>` |  | `value`, `onChange`, `rows` (default 3) and so on. |
 
 ```tsx
