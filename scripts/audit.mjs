@@ -44,7 +44,7 @@ const read = (el) =>
   el.evaluate((node) => {
     const host = node.closest(".dew-slider") ?? [node, ...(function* () { let p = node.parentElement; while (p) { yield p; p = p.parentElement; } })()].find((n) => n.querySelector?.(":scope > .dew-glass"));
     // A plain element under a root with `adopt` gets its body only while it is touched.
-    if (!host && node.closest("[data-dew-adopt]")) return { outline: node.querySelector(":scope > .dew-adopt")?.style.clipPath ?? "at rest", inner: [] };
+    if (!host && node.closest("[data-dew-adopt]")) return { outline: (node.closest('[data-dew="group"]') ?? node).querySelector(":scope > .dew-adopt")?.style.clipPath ?? "at rest", inner: [] };
     if (!host) return null;
     const body = host.querySelector(":scope > .dew-glass");
     const outline = host.matches(".dew-slider") ? host.querySelector("path")?.getAttribute("d") : body?.style.clipPath;
