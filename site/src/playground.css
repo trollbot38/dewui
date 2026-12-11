@@ -245,3 +245,34 @@
   color: var(--dew-ink);
   font-weight: 600;
 }
+
+/* Plain elements for the "Your own elements" section: styled here, bent by `adopt`. */
+.plain {
+  display: inline-flex;
+  height: 44px;
+  align-items: center;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 18px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--dew-ink);
+  text-decoration: none;
+  background: none;
+  cursor: pointer;
+}
+
+.plain-solid {
+  color: var(--dew-on-accent);
+  background: var(--dew-accent);
+}
+
+.plain-line {
+  border: 1.5px solid var(--dew-line);
+  background: var(--dew-surface);
+}
+
+.plain-soft {
+  background: var(--dew-track);
+}

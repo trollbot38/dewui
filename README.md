@@ -36,6 +36,7 @@ export function App() {
 - **Panels**, glass over the page: `DewMenu`, `DewSelect`, `DewPopover`, `DewSheet`, `DewAlert`.
 - **Feedback**: `DewToast`, `DewTooltip`, `DewProgress`, `DewSpinner`, `DewSkeleton`, `DewBadge`.
 - **`useGlass`**, the hook that makes an element of your own bend.
+- **`adopt`**: one prop on `DewRoot` that bends every plain button and link in an app that already exists.
 
 Every component, with its props and an example: [docs/components.md](docs/components.md).
 

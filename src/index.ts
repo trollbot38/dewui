@@ -1,3 +1,4 @@
+export { adoptTouches } from "./adopt";
 export { DewCheck, DewCheckRow, DewChip, DewContent, type DewContentProps } from "./content";
 export {
   DewButton,

@@ -14,10 +14,35 @@
       "kind": "foundation",
       "summary": "The wrapper every Dew component must sit inside. It carries the tokens and sets the page's colours.",
       "props": [
-        { "name": "accent", "type": "string", "default": "\"#e5484d\"", "description": "The app's main colour, any CSS colour. Every gradient is worked out from it." },
-        { "name": "onAccent", "type": "string", "default": "\"#fff\"", "description": "Colour of text and icons on top of the accent." },
-        { "name": "theme", "type": "\"light\" | \"dark\" | \"auto\"", "default": "\"auto\"", "description": "`auto` follows the system." },
-        { "name": "...rest", "type": "HTMLAttributes<HTMLDivElement>", "description": "Spread on the wrapper div." }
+        {
+          "name": "accent",
+          "type": "string",
+          "default": "\"#e5484d\"",
+          "description": "The app's main colour, any CSS colour. Every gradient is worked out from it."
+        },
+        {
+          "name": "onAccent",
+          "type": "string",
+          "default": "\"#fff\"",
+          "description": "Colour of text and icons on top of the accent."
+        },
+        {
+          "name": "theme",
+          "type": "\"light\" | \"dark\" | \"auto\" | \"class\"",
+          "default": "\"auto\"",
+          "description": "`auto` follows the system. `class` is dark when an element around it has the class `dark` (Tailwind's way)."
+        },
+        {
+          "name": "adopt",
+          "type": "boolean",
+          "default": "false",
+          "description": "Also bend every plain button, link and tappable role inside it. For an app that is not built from Dew components."
+        },
+        {
+          "name": "...rest",
+          "type": "HTMLAttributes<HTMLDivElement>",
+          "description": "Spread on the wrapper div."
+        }
       ],
       "example": "<DewRoot accent=\"#2f7cf6\" theme=\"auto\">\n  <App />\n</DewRoot>"
     },
@@ -26,10 +51,29 @@
       "kind": "control",
       "summary": "A glass button. Its outline swells where the finger lands and it leans after a finger that drags away.",
       "props": [
-        { "name": "tone", "type": "\"glass\" | \"accent\"", "default": "\"glass\"", "description": "`accent` marks the one action that matters on the screen." },
-        { "name": "shape", "type": "\"pill\" | \"round\"", "default": "\"pill\"", "description": "`round` is an icon alone; give it an `aria-label`." },
-        { "name": "size", "type": "\"md\" | \"lg\"", "default": "\"md\"", "description": "44px or 56px tall." },
-        { "name": "...rest", "type": "ButtonHTMLAttributes<HTMLButtonElement>", "description": "`onClick`, `disabled`, `aria-*` and so on." }
+        {
+          "name": "tone",
+          "type": "\"glass\" | \"accent\"",
+          "default": "\"glass\"",
+          "description": "`accent` marks the one action that matters on the screen."
+        },
+        {
+          "name": "shape",
+          "type": "\"pill\" | \"round\"",
+          "default": "\"pill\"",
+          "description": "`round` is an icon alone; give it an `aria-label`."
+        },
+        {
+          "name": "size",
+          "type": "\"md\" | \"lg\"",
+          "default": "\"md\"",
+          "description": "44px or 56px tall."
+        },
+        {
+          "name": "...rest",
+          "type": "ButtonHTMLAttributes<HTMLButtonElement>",
+          "description": "`onClick`, `disabled`, `aria-*` and so on."
+        }
       ],
       "example": "<DewButton tone=\"accent\" onClick={save}>Save</DewButton>\n<DewButton shape=\"round\" aria-label=\"Back\"><ChevronLeft /></DewButton>"
     },
@@ -38,8 +82,17 @@
       "kind": "control",
       "summary": "Buttons that share one row, such as a stepper.",
       "props": [
-        { "name": "label", "type": "string", "description": "Accessible name of the group." },
-        { "name": "children", "type": "ReactNode", "required": true, "description": "`DewButton`s." }
+        {
+          "name": "label",
+          "type": "string",
+          "description": "Accessible name of the group."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "`DewButton`s."
+        }
       ],
       "example": "<DewGroup label=\"Servings\">\n  <DewButton aria-label=\"Fewer\"><Minus /></DewButton>\n  <DewButton>4 servings</DewButton>\n  <DewButton aria-label=\"More\"><Plus /></DewButton>\n</DewGroup>"
     },
@@ -48,11 +101,35 @@
       "kind": "control",
       "summary": "One choice out of a few. A lens marks the choice, stretches as it travels, and bends with the bar under a touch. Also the tab bar at the foot of a screen.",
       "props": [
-        { "name": "options", "type": "{ value: T; label: ReactNode; icon?: ReactNode }[]", "required": true, "description": "The choices, in order." },
-        { "name": "value", "type": "T", "required": true, "description": "The chosen value." },
-        { "name": "onChange", "type": "(value: T) => void", "required": true, "description": "Called with the new value." },
-        { "name": "variant", "type": "\"glass\" | \"bar\" | \"flat\"", "default": "\"glass\"", "description": "`bar` is the tall form with icons for a tab bar; `flat` sits inside content." },
-        { "name": "label", "type": "string", "description": "Accessible name." }
+        {
+          "name": "options",
+          "type": "{ value: T; label: ReactNode; icon?: ReactNode }[]",
+          "required": true,
+          "description": "The choices, in order."
+        },
+        {
+          "name": "value",
+          "type": "T",
+          "required": true,
+          "description": "The chosen value."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: T) => void",
+          "required": true,
+          "description": "Called with the new value."
+        },
+        {
+          "name": "variant",
+          "type": "\"glass\" | \"bar\" | \"flat\"",
+          "default": "\"glass\"",
+          "description": "`bar` is the tall form with icons for a tab bar; `flat` sits inside content."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "Accessible name."
+        }
       ],
       "example": "<DewSegmented\n  label=\"Recipes shown\"\n  value={scope}\n  onChange={setScope}\n  options={[\n    { value: \"all\", label: \"All\" },\n    { value: \"favorites\", label: \"Favorites\" },\n  ]}\n/>"
     },
@@ -61,9 +138,24 @@
       "kind": "control",
       "summary": "On or off. On is the accent, flat. The track and the knob swell together under the finger.",
       "props": [
-        { "name": "checked", "type": "boolean", "required": true, "description": "On or off." },
-        { "name": "onChange", "type": "(checked: boolean) => void", "required": true, "description": "Called with the new state." },
-        { "name": "label", "type": "string", "required": true, "description": "Accessible name. Show the visible label next to the switch yourself." }
+        {
+          "name": "checked",
+          "type": "boolean",
+          "required": true,
+          "description": "On or off."
+        },
+        {
+          "name": "onChange",
+          "type": "(checked: boolean) => void",
+          "required": true,
+          "description": "Called with the new state."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name. Show the visible label next to the switch yourself."
+        }
       ],
       "example": "<DewSwitch label=\"Reminders\" checked={on} onChange={setOn} />"
     },
@@ -72,12 +164,42 @@
       "kind": "control",
       "summary": "A value on a line. The track swells around the knob while it is held, and the knob's trailing end draws out as it moves.",
       "props": [
-        { "name": "value", "type": "number", "required": true, "description": "The current value." },
-        { "name": "onChange", "type": "(value: number) => void", "required": true, "description": "Called while dragging and on arrow keys." },
-        { "name": "min", "type": "number", "default": "0", "description": "Lowest value." },
-        { "name": "max", "type": "number", "default": "100", "description": "Highest value." },
-        { "name": "step", "type": "number", "default": "1", "description": "Size of one step." },
-        { "name": "label", "type": "string", "required": true, "description": "Accessible name." }
+        {
+          "name": "value",
+          "type": "number",
+          "required": true,
+          "description": "The current value."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: number) => void",
+          "required": true,
+          "description": "Called while dragging and on arrow keys."
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "default": "0",
+          "description": "Lowest value."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "default": "100",
+          "description": "Highest value."
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "default": "1",
+          "description": "Size of one step."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name."
+        }
       ],
       "example": "<DewSlider label=\"Text size\" value={size} onChange={setSize} min={12} max={24} />"
     },
@@ -86,9 +208,23 @@
       "kind": "control",
       "summary": "An action that needs a deliberate slide. The bar swells around the thumb, fills with the gradient behind it, and confirms when released past the far end.",
       "props": [
-        { "name": "label", "type": "string", "required": true, "description": "The words on the bar, and its accessible name." },
-        { "name": "onConfirm", "type": "() => void", "required": true, "description": "Called once the slide is completed (or on Enter / Space)." },
-        { "name": "children", "type": "ReactNode", "description": "The thumb's icon." }
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The words on the bar, and its accessible name."
+        },
+        {
+          "name": "onConfirm",
+          "type": "() => void",
+          "required": true,
+          "description": "Called once the slide is completed (or on Enter / Space)."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "The thumb's icon."
+        }
       ],
       "example": "<DewSlideToConfirm label=\"Slide to pay\" onConfirm={pay}>\n  <ArrowRight />\n</DewSlideToConfirm>"
     },
@@ -97,10 +233,29 @@
       "kind": "control",
       "summary": "A search bar. Glass, because it floats over what it searches. Its clear button bends too.",
       "props": [
-        { "name": "value", "type": "string", "required": true, "description": "The text." },
-        { "name": "onChange", "type": "(value: string) => void", "required": true, "description": "Called with the new text." },
-        { "name": "placeholder", "type": "string", "description": "Shown while empty." },
-        { "name": "label", "type": "string", "required": true, "description": "Accessible name." }
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "The text."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: string) => void",
+          "required": true,
+          "description": "Called with the new text."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "description": "Shown while empty."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name."
+        }
       ],
       "example": "<DewSearch label=\"Search recipes\" placeholder=\"Search recipes\" value={q} onChange={setQ} />"
     },
@@ -109,9 +264,22 @@
       "kind": "content",
       "summary": "Anything on the page that can be tapped: a tile, a row, a tinted button, a chip. Flat at rest, it swells under the finger. Tiles show no gradient; rows, chips and flat buttons bloom.",
       "props": [
-        { "name": "as", "type": "\"card\" | \"row\" | \"flat\" | \"chip\"", "default": "\"card\"", "description": "`card` is a tile, `row` a list row (no fill until touched), `flat` a tinted button, `chip` a small pill." },
-        { "name": "cover", "type": "ReactNode", "description": "A picture that is part of the surface, such as a tile's photo. It bends with the outline. Size it with absolute positioning inside the tile." },
-        { "name": "...rest", "type": "ButtonHTMLAttributes<HTMLButtonElement>", "description": "`onClick`, `aria-*` and so on." }
+        {
+          "name": "as",
+          "type": "\"card\" | \"row\" | \"flat\" | \"chip\"",
+          "default": "\"card\"",
+          "description": "`card` is a tile, `row` a list row (no fill until touched), `flat` a tinted button, `chip` a small pill."
+        },
+        {
+          "name": "cover",
+          "type": "ReactNode",
+          "description": "A picture that is part of the surface, such as a tile's photo. It bends with the outline. Size it with absolute positioning inside the tile."
+        },
+        {
+          "name": "...rest",
+          "type": "ButtonHTMLAttributes<HTMLButtonElement>",
+          "description": "`onClick`, `aria-*` and so on."
+        }
       ],
       "example": "<DewContent onClick={open} cover={<img src={photo} alt=\"\" className=\"tile-photo\" />}>\n  <div className=\"tile-text\">Weeknight pasta</div>\n</DewContent>\n\n<DewContent as=\"flat\" onClick={plan}><Plus /> Plan a meal</DewContent>"
     },
@@ -120,9 +288,24 @@
       "kind": "content",
       "summary": "A list row that is ticked off. A visible pill at rest; the circle fills with the accent and swells when a finger is near.",
       "props": [
-        { "name": "checked", "type": "boolean", "required": true, "description": "Ticked or not." },
-        { "name": "onChange", "type": "(checked: boolean) => void", "required": true, "description": "Called with the new state." },
-        { "name": "children", "type": "ReactNode", "required": true, "description": "The row's text." }
+        {
+          "name": "checked",
+          "type": "boolean",
+          "required": true,
+          "description": "Ticked or not."
+        },
+        {
+          "name": "onChange",
+          "type": "(checked: boolean) => void",
+          "required": true,
+          "description": "Called with the new state."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The row's text."
+        }
       ],
       "example": "<DewCheckRow checked={done} onChange={setDone}>2 lb beef</DewCheckRow>"
     },
@@ -131,10 +314,27 @@
       "kind": "content",
       "summary": "A row that slides aside to act: one action each way, its colour and icon showing under the row. Past 100px (or a quick flick) letting go runs the action; short of it the row springs back. The row and the colour under it bend as one piece.",
       "props": [
-        { "name": "trailing", "type": "DewSwipeAction", "description": "Runs when the row slides left. `{ label, icon, onSelect, tone?: \"danger\" | \"plain\" }`." },
-        { "name": "leading", "type": "DewSwipeAction", "description": "Runs when the row slides right." },
-        { "name": "children", "type": "ReactNode", "required": true, "description": "The row's content. Use `DewCheck` for a tick circle." },
-        { "name": "...rest", "type": "HTMLAttributes<HTMLDivElement>", "description": "Spread on the row: `onClick` for a tap, `role`, `aria-checked`." }
+        {
+          "name": "trailing",
+          "type": "DewSwipeAction",
+          "description": "Runs when the row slides left. `{ label, icon, onSelect, tone?: \"danger\" | \"plain\" }`."
+        },
+        {
+          "name": "leading",
+          "type": "DewSwipeAction",
+          "description": "Runs when the row slides right."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The row's content. Use `DewCheck` for a tick circle."
+        },
+        {
+          "name": "...rest",
+          "type": "HTMLAttributes<HTMLDivElement>",
+          "description": "Spread on the row: `onClick` for a tap, `role`, `aria-checked`."
+        }
       ],
       "example": "<DewSwipeRow\n  role=\"checkbox\"\n  aria-checked={done}\n  onClick={toggle}\n  leading={{ label: \"Archive\", icon: <Archive />, onSelect: archive }}\n  trailing={{ label: \"Delete\", icon: <Trash2 />, tone: \"danger\", onSelect: remove }}\n>\n  <DewCheck />\n  <span className=\"dew-row-text\">Milk</span>\n</DewSwipeRow>"
     },
@@ -150,9 +350,24 @@
       "kind": "content",
       "summary": "A small choice that stays chosen. Chosen, it is the accent, flat.",
       "props": [
-        { "name": "selected", "type": "boolean", "required": true, "description": "Chosen or not." },
-        { "name": "onChange", "type": "(selected: boolean) => void", "required": true, "description": "Called with the new state." },
-        { "name": "children", "type": "ReactNode", "required": true, "description": "The chip's text." }
+        {
+          "name": "selected",
+          "type": "boolean",
+          "required": true,
+          "description": "Chosen or not."
+        },
+        {
+          "name": "onChange",
+          "type": "(selected: boolean) => void",
+          "required": true,
+          "description": "Called with the new state."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The chip's text."
+        }
       ],
       "example": "<DewChip selected={on} onChange={setOn}>vegetarian</DewChip>"
     },
@@ -161,8 +376,17 @@
       "kind": "content",
       "summary": "One line of text to type, with its label inside. It swells where touched; while typing, its outline and label are the accent.",
       "props": [
-        { "name": "label", "type": "string", "required": true, "description": "Shown at the start of the field." },
-        { "name": "...rest", "type": "InputHTMLAttributes<HTMLInputElement>", "description": "`value`, `onChange`, `type`, `inputMode` and so on." }
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Shown at the start of the field."
+        },
+        {
+          "name": "...rest",
+          "type": "InputHTMLAttributes<HTMLInputElement>",
+          "description": "`value`, `onChange`, `type`, `inputMode` and so on."
+        }
       ],
       "example": "<DewField label=\"Name\" value={name} onChange={(e) => setName(e.target.value)} />"
     },
@@ -171,8 +395,17 @@
       "kind": "content",
       "summary": "Several lines of text to type, with its label above.",
       "props": [
-        { "name": "label", "type": "string", "required": true, "description": "Shown above the text." },
-        { "name": "...rest", "type": "TextareaHTMLAttributes<HTMLTextAreaElement>", "description": "`value`, `onChange`, `rows` (default 3) and so on." }
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Shown above the text."
+        },
+        {
+          "name": "...rest",
+          "type": "TextareaHTMLAttributes<HTMLTextAreaElement>",
+          "description": "`value`, `onChange`, `rows` (default 3) and so on."
+        }
       ],
       "example": "<DewTextArea label=\"Notes\" value={notes} onChange={(e) => setNotes(e.target.value)} />"
     },
@@ -181,9 +414,23 @@
       "kind": "content",
       "summary": "A month of days to pick one from. Every day bends; the chosen day is the accent.",
       "props": [
-        { "name": "value", "type": "Date", "required": true, "description": "The chosen day." },
-        { "name": "onChange", "type": "(value: Date) => void", "required": true, "description": "Called with the day that was tapped." },
-        { "name": "locale", "type": "string", "description": "BCP 47 tag for month and weekday names. Defaults to the browser's." }
+        {
+          "name": "value",
+          "type": "Date",
+          "required": true,
+          "description": "The chosen day."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: Date) => void",
+          "required": true,
+          "description": "Called with the day that was tapped."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "description": "BCP 47 tag for month and weekday names. Defaults to the browser's."
+        }
       ],
       "example": "<DewCalendar value={day} onChange={setDay} />"
     },
@@ -192,9 +439,24 @@
       "kind": "content",
       "summary": "A heading that opens to show what is under it.",
       "props": [
-        { "name": "title", "type": "ReactNode", "required": true, "description": "The heading." },
-        { "name": "defaultOpen", "type": "boolean", "default": "false", "description": "Open at first." },
-        { "name": "children", "type": "ReactNode", "required": true, "description": "What it shows when open." }
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The heading."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "default": "false",
+          "description": "Open at first."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "What it shows when open."
+        }
       ],
       "example": "<DewAccordion title=\"Ingredients\" defaultOpen>\n  Spaghetti, garlic, olive oil.\n</DewAccordion>"
     },
@@ -203,8 +465,18 @@
       "kind": "feedback",
       "summary": "A small label on content: a count or a state.",
       "props": [
-        { "name": "tone", "type": "\"plain\" | \"accent\"", "default": "\"plain\"", "description": "`accent` draws the eye." },
-        { "name": "children", "type": "ReactNode", "required": true, "description": "The text." }
+        {
+          "name": "tone",
+          "type": "\"plain\" | \"accent\"",
+          "default": "\"plain\"",
+          "description": "`accent` draws the eye."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The text."
+        }
       ],
       "example": "<DewBadge tone=\"accent\">New</DewBadge>"
     },
@@ -213,12 +485,41 @@
       "kind": "panel",
       "summary": "A list of actions on a glass panel that pours out of its button like a drop. Each row bends.",
       "props": [
-        { "name": "trigger", "type": "ReactNode", "required": true, "description": "What the button shows." },
-        { "name": "button", "type": "DewButtonProps", "description": "Props for the button, such as `shape` or `aria-label`." },
-        { "name": "label", "type": "string", "required": true, "description": "Accessible name of the menu." },
-        { "name": "items", "type": "DewMenuItem[]", "required": true, "description": "Each is `\"separator\"`, `{ heading }`, or `{ label, icon?, onSelect?, tone?: \"danger\", checked? }`." },
-        { "name": "align", "type": "\"start\" | \"end\"", "default": "\"start\"", "description": "Which edge of the button the panel lines up with." },
-        { "name": "side", "type": "\"bottom\" | \"top\"", "default": "\"bottom\"", "description": "Opens under or over the button." }
+        {
+          "name": "trigger",
+          "type": "ReactNode",
+          "required": true,
+          "description": "What the button shows."
+        },
+        {
+          "name": "button",
+          "type": "DewButtonProps",
+          "description": "Props for the button, such as `shape` or `aria-label`."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the menu."
+        },
+        {
+          "name": "items",
+          "type": "DewMenuItem[]",
+          "required": true,
+          "description": "Each is `\"separator\"`, `{ heading }`, or `{ label, icon?, onSelect?, tone?: \"danger\", checked? }`."
+        },
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "default": "\"start\"",
+          "description": "Which edge of the button the panel lines up with."
+        },
+        {
+          "name": "side",
+          "type": "\"bottom\" | \"top\"",
+          "default": "\"bottom\"",
+          "description": "Opens under or over the button."
+        }
       ],
       "example": "<DewMenu\n  label=\"Recipe actions\"\n  align=\"end\"\n  trigger={<Ellipsis />}\n  button={{ shape: \"round\", \"aria-label\": \"More\" }}\n  items={[\n    { label: \"Edit\", icon: <Pencil />, onSelect: edit },\n    \"separator\",\n    { label: \"Delete\", icon: <Trash2 />, tone: \"danger\", onSelect: remove },\n  ]}\n/>"
     },
@@ -227,12 +528,42 @@
       "kind": "panel",
       "summary": "One value out of a list, shown on a button; the list is a menu with a tick on the current value.",
       "props": [
-        { "name": "label", "type": "string", "required": true, "description": "Accessible name." },
-        { "name": "value", "type": "T", "required": true, "description": "The current value." },
-        { "name": "options", "type": "{ value: T; label: string }[]", "required": true, "description": "The values to choose from." },
-        { "name": "onChange", "type": "(value: T) => void", "required": true, "description": "Called with the new value." },
-        { "name": "align", "type": "\"start\" | \"end\"", "default": "\"start\"", "description": "Which edge of the button the list lines up with." },
-        { "name": "side", "type": "\"bottom\" | \"top\"", "default": "\"bottom\"", "description": "Opens under or over the button." }
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name."
+        },
+        {
+          "name": "value",
+          "type": "T",
+          "required": true,
+          "description": "The current value."
+        },
+        {
+          "name": "options",
+          "type": "{ value: T; label: string }[]",
+          "required": true,
+          "description": "The values to choose from."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: T) => void",
+          "required": true,
+          "description": "Called with the new value."
+        },
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "default": "\"start\"",
+          "description": "Which edge of the button the list lines up with."
+        },
+        {
+          "name": "side",
+          "type": "\"bottom\" | \"top\"",
+          "default": "\"bottom\"",
+          "description": "Opens under or over the button."
+        }
       ],
       "example": "<DewSelect\n  label=\"Sort by\"\n  value={sort}\n  onChange={setSort}\n  options={[\n    { value: \"recent\", label: \"Recent\" },\n    { value: \"name\", label: \"Name\" },\n  ]}\n/>"
     },
@@ -241,12 +572,41 @@
       "kind": "panel",
       "summary": "A glass panel that pours out of its button and holds anything.",
       "props": [
-        { "name": "trigger", "type": "ReactNode", "required": true, "description": "What the button shows." },
-        { "name": "button", "type": "DewButtonProps", "description": "Props for the button." },
-        { "name": "label", "type": "string", "required": true, "description": "Accessible name of the panel." },
-        { "name": "align", "type": "\"start\" | \"end\"", "default": "\"start\"", "description": "Which edge of the button the panel lines up with." },
-        { "name": "side", "type": "\"bottom\" | \"top\"", "default": "\"bottom\"", "description": "Opens under or over the button." },
-        { "name": "children", "type": "ReactNode", "required": true, "description": "The panel's content." }
+        {
+          "name": "trigger",
+          "type": "ReactNode",
+          "required": true,
+          "description": "What the button shows."
+        },
+        {
+          "name": "button",
+          "type": "DewButtonProps",
+          "description": "Props for the button."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the panel."
+        },
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "default": "\"start\"",
+          "description": "Which edge of the button the panel lines up with."
+        },
+        {
+          "name": "side",
+          "type": "\"bottom\" | \"top\"",
+          "default": "\"bottom\"",
+          "description": "Opens under or over the button."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The panel's content."
+        }
       ],
       "example": "<DewPopover label=\"About servings\" trigger={<Info />} button={{ shape: \"round\", \"aria-label\": \"About servings\" }}>\n  Change the servings and every amount follows.\n</DewPopover>"
     },
@@ -255,10 +615,30 @@
       "kind": "panel",
       "summary": "A glass sheet that rises from the foot of the screen. A touch on the dimmed page behind it, or Escape, closes it.",
       "props": [
-        { "name": "open", "type": "boolean", "required": true, "description": "Shown or not." },
-        { "name": "onClose", "type": "() => void", "required": true, "description": "Called when the user dismisses it." },
-        { "name": "title", "type": "string", "required": true, "description": "Heading and accessible name." },
-        { "name": "children", "type": "ReactNode", "required": true, "description": "The sheet's content." }
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": true,
+          "description": "Shown or not."
+        },
+        {
+          "name": "onClose",
+          "type": "() => void",
+          "required": true,
+          "description": "Called when the user dismisses it."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "Heading and accessible name."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The sheet's content."
+        }
       ],
       "example": "<DewSheet open={open} onClose={() => setOpen(false)} title=\"Add to calendar\">\n  <DewButton tone=\"accent\" size=\"lg\" onClick={add}>Add to Friday</DewButton>\n</DewSheet>"
     },
@@ -267,10 +647,29 @@
       "kind": "panel",
       "summary": "A question that must be answered before anything else.",
       "props": [
-        { "name": "open", "type": "boolean", "required": true, "description": "Shown or not." },
-        { "name": "title", "type": "string", "required": true, "description": "The question." },
-        { "name": "children", "type": "ReactNode", "description": "One line of detail." },
-        { "name": "actions", "type": "{ label: string; tone?: \"accent\" | \"danger\"; onSelect: () => void }[]", "required": true, "description": "The answers, side by side. Close the alert in `onSelect`." }
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": true,
+          "description": "Shown or not."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The question."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "One line of detail."
+        },
+        {
+          "name": "actions",
+          "type": "{ label: string; tone?: \"accent\" | \"danger\"; onSelect: () => void }[]",
+          "required": true,
+          "description": "The answers, side by side. Close the alert in `onSelect`."
+        }
       ],
       "example": "<DewAlert\n  open={asking}\n  title=\"Delete this recipe?\"\n  actions={[\n    { label: \"Cancel\", onSelect: () => setAsking(false) },\n    { label: \"Delete\", tone: \"danger\", onSelect: remove },\n  ]}\n>\n  You can't undo this.\n</DewAlert>"
     },
@@ -279,9 +678,23 @@
       "kind": "feedback",
       "summary": "A short word from the app that drops in at the top of the screen. The app decides when it leaves.",
       "props": [
-        { "name": "open", "type": "boolean", "required": true, "description": "Shown or not." },
-        { "name": "icon", "type": "ReactNode", "description": "Shown before the text, in the accent." },
-        { "name": "children", "type": "ReactNode", "required": true, "description": "The text." }
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": true,
+          "description": "Shown or not."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "description": "Shown before the text, in the accent."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The text."
+        }
       ],
       "example": "<DewToast open={!!message} icon={<Check />}>{message}</DewToast>"
     },
@@ -290,8 +703,18 @@
       "kind": "feedback",
       "summary": "A few words that explain a control, shown while a pointer rests on it or it has keyboard focus. It does not show on touch.",
       "props": [
-        { "name": "text", "type": "string", "required": true, "description": "The words." },
-        { "name": "children", "type": "ReactNode", "required": true, "description": "The control it explains." }
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": "The words."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The control it explains."
+        }
       ],
       "example": "<DewTooltip text=\"Add to favourites\">\n  <DewButton shape=\"round\" aria-label=\"Favourite\"><Heart /></DewButton>\n</DewTooltip>"
     },
@@ -300,8 +723,17 @@
       "kind": "feedback",
       "summary": "How far along something is. With no `value`, a band of the gradient runs along the track.",
       "props": [
-        { "name": "value", "type": "number", "description": "From 0 to 1. Leave out while the length is unknown." },
-        { "name": "label", "type": "string", "required": true, "description": "Accessible name." }
+        {
+          "name": "value",
+          "type": "number",
+          "description": "From 0 to 1. Leave out while the length is unknown."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible name."
+        }
       ],
       "example": "<DewProgress label=\"Upload\" value={0.4} />"
     },
@@ -309,7 +741,14 @@
       "name": "DewSpinner",
       "kind": "feedback",
       "summary": "Work under way with no length to show. It moves, so it wears the gradient.",
-      "props": [{ "name": "label", "type": "string", "default": "\"Loading\"", "description": "Accessible name." }],
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "default": "\"Loading\"",
+          "description": "Accessible name."
+        }
+      ],
       "example": "<DewSpinner />"
     },
     {
@@ -317,8 +756,17 @@
       "kind": "feedback",
       "summary": "The shape of content that has not arrived yet.",
       "props": [
-        { "name": "width", "type": "number | string", "description": "CSS width. Fills the line by default." },
-        { "name": "height", "type": "number", "default": "16", "description": "Height in px." }
+        {
+          "name": "width",
+          "type": "number | string",
+          "description": "CSS width. Fills the line by default."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "default": "16",
+          "description": "Height in px."
+        }
       ],
       "example": "<DewSkeleton width=\"70%\" />"
     },
@@ -327,10 +775,33 @@
       "kind": "foundation",
       "summary": "The hook that makes an element of your own bend. Spread `handlers` and set `ref` on the element; give it a `.dew-glass` child for its body (or render `<DewGlass />` for full glass with blur and rim). Mark a touchable part inside it with class `dew-inner` (sized 14px larger all round, see AGENTS.md).",
       "props": [
-        { "name": "gel", "type": "boolean", "default": "false", "description": "The whole element also leans a few px after a finger that drags away." },
-        { "name": "extra", "type": "RefObject<Bump[]>", "description": "More swells to draw on the outline. Call the returned `draw` after changing them." }
+        {
+          "name": "gel",
+          "type": "boolean",
+          "default": "false",
+          "description": "The whole element also leans a few px after a finger that drags away."
+        },
+        {
+          "name": "extra",
+          "type": "RefObject<Bump[]>",
+          "description": "More swells to draw on the outline. Call the returned `draw` after changing them."
+        }
       ],
       "example": "function Pill({ children }: { children: ReactNode }) {\n  const glass = useGlass<HTMLButtonElement>();\n  return (\n    <button ref={glass.ref} {...glass.handlers} className=\"dew-ctl\">\n      <DewGlass />\n      <span className=\"dew-label\">{children}</span>\n    </button>\n  );\n}"
+    },
+    {
+      "name": "adoptTouches",
+      "kind": "foundation",
+      "summary": "What `adopt` on `DewRoot` runs: makes every button, link and tappable role under an element bend, without changing how it is built. Use it directly when `.dew` sits on `<body>` (an app with portals). While an element is touched it gets a body cut to the liquid outline, wearing the element's own background and border; at rest nothing is added. `data-dew=\"off\"` leaves an element and all inside it alone, `data-dew=\"on\"` adds one. Returns a function that stops it.",
+      "props": [
+        {
+          "name": "root",
+          "type": "HTMLElement",
+          "required": true,
+          "description": "The element to listen under. It must be, or sit inside, an element with class `dew`."
+        }
+      ],
+      "example": "useEffect(() => adoptTouches(document.body), []);"
     }
   ]
 }

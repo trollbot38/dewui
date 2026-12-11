@@ -12,11 +12,11 @@ import { bloom } from "./press";
 import { type Bump, outline, PAD, settled, type Spring, stepSpring } from "./shape";
 
 /** The membrane: quick, and loose enough to overshoot and wobble once as it settles. */
-const MEMBRANE = { omega: 22, zeta: 0.36 };
+export const MEMBRANE = { omega: 22, zeta: 0.36 };
 /** The reach of the swell breathes on a slower, looser spring, out of step with its height: that is the liquid. */
-const REACH = { omega: 13, zeta: 0.4 };
+export const REACH = { omega: 13, zeta: 0.4 };
 /** How far the outline swells under the finger, in px. */
-const SWELL_PX = 7;
+export const SWELL_PX = 7;
 
 type State = {
   swell: Spring;

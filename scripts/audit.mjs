@@ -28,7 +28,7 @@ await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const url = `http://127.0.0.1:${server.address().port}/`;
 
 const TOUCHABLE =
-  "button, [role=button], [role=switch], [role=slider], [role=checkbox], [role=tab], [role=menuitem], [role=menuitemradio], input, textarea";
+  "button, a.plain, [role=button], [role=switch], [role=slider], [role=checkbox], [role=tab], [role=menuitem], [role=menuitemradio], input, textarea";
 
 const browser = await chromium.launch();
 const page = await (await browser.newContext({ viewport: { width: 402, height: 874 }, hasTouch: true })).newPage();
@@ -43,6 +43,8 @@ let pressed = 0;
 const read = (el) =>
   el.evaluate((node) => {
     const host = node.closest(".dew-slider") ?? [node, ...(function* () { let p = node.parentElement; while (p) { yield p; p = p.parentElement; } })()].find((n) => n.querySelector?.(":scope > .dew-glass"));
+    // A plain element under a root with `adopt` gets its body only while it is touched.
+    if (!host && node.closest("[data-dew-adopt]")) return { outline: node.querySelector(":scope > .dew-adopt")?.style.clipPath ?? "at rest", inner: [] };
     if (!host) return null;
     const body = host.querySelector(":scope > .dew-glass");
     const outline = host.matches(".dew-slider") ? host.querySelector("path")?.getAttribute("d") : body?.style.clipPath;
@@ -74,7 +76,7 @@ async function auditView(hash) {
     // Press a little off centre: a touch dead centre of a circle swells it evenly, which is harder to tell apart.
     const x = box.x + box.width * 0.35;
     const y = box.y + box.height * 0.6;
-    if (!(await el.evaluate((n, [px, py]) => { const top = document.elementFromPoint(px, py); return !!top && (n.contains(top) || top.contains(n) || !!top.closest(".dew-ctl, .dew-cnt, .dew-seg, .dew-switch, .dew-search, .dew-slide, .dew-slider")?.contains(n)); }, [x, y]))) continue;
+    if (!(await el.evaluate((n, [px, py]) => { const top = document.elementFromPoint(px, py); return !!top && (n.contains(top) || top.contains(n) || !!top.closest(".dew-ctl, .dew-cnt, .dew-seg, .dew-switch, .dew-search, .dew-slide, .dew-slider, .plain")?.contains(n)); }, [x, y]))) continue;
     const before = await read(el);
     await page.mouse.move(x, y);
     await page.mouse.down();
