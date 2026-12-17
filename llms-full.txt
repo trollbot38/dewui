@@ -119,7 +119,10 @@ Tokens an app may set on `DewRoot`: `--dew-accent`, `--dew-on-accent`, `--dew-da
 npm install
 npm run dev        # the playground and docs at http://localhost:3001
 npm run check      # everything CI runs: types, docs, build, site, bend audit
+npm run link -- <app folder> [--watch]   # try a change inside an app that uses Dew, with no release
 ```
+
+Try a change in an app with `npm run link`, never a release per tweak: a release takes minutes to reach npm, a link about 2 s to reach the app's running `next dev`. Release once, when the change is done, and install that version in the app.
 
 | Path | What it is |
 | --- | --- |
