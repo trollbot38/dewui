@@ -34,6 +34,7 @@
     "typecheck": "tsc --noEmit",
     "docs": "node scripts/docs.mjs",
     "audit": "node scripts/audit.mjs",
+    "link": "node scripts/link.mjs",
     "check": "npm run typecheck && npm run docs -- --check && npm run build && npm run site && npm run audit"
   },
   "peerDependencies": {
